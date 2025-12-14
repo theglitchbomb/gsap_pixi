@@ -10,5 +10,9 @@
   },
   "devDependencies": {
     "vite": "^7.2.4"
+  },
+  "dependencies": {
+    "gsap": "^3.14.2",
+    "pixi.js": "^8.14.3"
   }
 }
