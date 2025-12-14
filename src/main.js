@@ -1,24 +1,40 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+import { Application, Graphics } from 'pixi.js'
+import gsap from 'gsap'
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+async function init() {
+  const app = new Application()
 
-setupCounter(document.querySelector('#counter'))
+  await app.init({
+    resizeTo: window,
+    backgroundColor: 0x1a1a2e,
+  })
+
+  document.querySelector('#app').appendChild(app.canvas)
+
+  // Create a rectangle
+  const rectangle = new Graphics()
+  rectangle.rect(-50, -50, 100, 100)
+  rectangle.fill(0x646cff)
+
+  // Center it on screen
+  rectangle.x = app.screen.width / 2
+  rectangle.y = app.screen.height / 2
+
+  app.stage.addChild(rectangle)
+
+  // Animate rotation with GSAP
+  gsap.to(rectangle, {
+    rotation: Math.PI * 2,
+    duration: 2,
+    ease: 'none',
+    repeat: -1,
+  })
+
+  // Handle window resize
+  window.addEventListener('resize', () => {
+    rectangle.x = app.screen.width / 2
+    rectangle.y = app.screen.height / 2
+  })
+}
+
+init()
