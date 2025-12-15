@@ -131,6 +131,7 @@ When a level is completed, the player must choose:
 - **Function**: Purchase orbs to add to the orb bag
 - **Bag Persistence**: Purchased orbs are added to the bag and persist for subsequent levels
 - **Tiers**: 3 tiers (Common, Rare, Cosmic) with increasing power and cost
+- **Zero Chips**: If player enters shop with 0 Glitch Chips, they can only proceed to the next level (no purchases possible)
 
 #### Shop Inventory - Complete Item List
 
@@ -234,18 +235,19 @@ When a level is completed, the player must choose:
 1. **Health Orbs** - `health`
    - Effect: Restore/heal health
    - Value: Variable (numeric parameter)
-   - Max health: 5
+   - Max health: 5 (healing is capped, excess is wasted)
+   - Formula: `health = min(health + value, 5)`
    - Starting bag: 1× Health(1)
    - Shop examples: Health(1), Health(3)
-   - Example: Health(3) restores 3 health points (up to max 5)
+   - Example: Health(3) at 4 HP restores to 5 HP (2 points of healing wasted)
 
 2. **Point Orbs** - `point`
    - Effect: Grant points
    - Value: Variable (numeric parameter)
-   - Affected by multiplier (points × current multiplier)
+   - Affected by multiplier: `floor(value × multiplier)`
    - Starting bag: 3× Points(5)
    - Shop examples: Points(5), Points(7), Points(8), Points(9)
-   - Example: Points(7) with 2.0x multiplier = 14 points
+   - Example: Points(7) with 2.0x multiplier = floor(7 × 2.0) = 14 points
 
 3. **Bomb Orbs** - `bomb`
    - Effect: Deal damage to player
@@ -257,21 +259,21 @@ When a level is completed, the player must choose:
 
 4. **Points Per Any Orb** - `points_per_anyorb`
    - Effect: Grant points based on number of orbs remaining in bag (after this orb is drawn)
-   - Formula: (orbs remaining) × (value parameter) × (current multiplier)
+   - Formula: `floor(orbs_remaining × value × multiplier)`
    - Dynamic scaling - more valuable when bag is fuller
    - Affected by multiplier: YES
    - Starting bag: 1× Points Per Any Orb(1)
    - Shop: NOT AVAILABLE for purchase
-   - Example: Points Per Any Orb(1) with 10 orbs remaining and 2.0x multiplier = 10 × 1 × 2.0 = 20 points
+   - Example: Points Per Any Orb(1) with 10 orbs remaining and 2.0x multiplier = floor(10 × 1 × 2.0) = 20 points
 
 5. **Points Per Bomb Pulled** - `points_per_bombpulled`
    - Effect: Grant points based on number of bombs already consumed this level
-   - Formula: (bombs consumed) × (value parameter) × (current multiplier)
+   - Formula: `floor(bombs_consumed × value × multiplier)`
    - Rewards risky play of drawing bombs earlier
    - Affected by multiplier: YES
    - Starting bag: 1× Points Per Bomb Pulled(4)
    - Shop example: Points Per Bomb Pulled(4)
-   - Example: Points Per Bomb Pulled(4) after consuming 2 bombs with 1.5x multiplier = 2 × 4 × 1.5 = 12 points
+   - Example: Points Per Bomb Pulled(4) after consuming 2 bombs with 1.5x multiplier = floor(2 × 4 × 1.5) = 12 points
 
 6. **Multiplier Orbs** - `multiplier`
    - Effect: Increase the multiplier stat (additive)
@@ -326,7 +328,8 @@ When a level is completed, the player must choose:
 A player loses the entire round and all progress made within it if:
 
 1. **Health Reaches 0**
-   - Occurs when bomb orbs reduce health to 0
+   - Occurs when bomb orbs reduce health to 0 or below
+   - Health is clamped at 0 (cannot go negative)
    - Player cannot cash out accumulated points
    - All points earned in current level are lost
    - All progress in the round (levels 1-N) is lost
@@ -339,6 +342,13 @@ A player loses the entire round and all progress made within it if:
    - All points earned in current level are lost
    - All progress in the round is lost
    - Example: Pull all 15 orbs from bag, only earn 35 points, but milestone is 40 → lose round
+
+#### Game Loop Order of Operations
+After each orb is drawn and its effect applied, checks occur in this order:
+1. **Win Check**: If Points ≥ Milestone → Level Complete (player wins the level)
+2. **Lose Check**: If Health ≤ 0 OR Bag Empty → Round Lost
+
+This order ensures that if the last orb in the bag pushes points over the milestone, the player wins.
 
 #### Moon Rock Depletion (Insufficient Funds)
 If player cannot afford the next level cost:
@@ -357,6 +367,25 @@ If player cannot afford the next level cost:
 - 60 points become 60 Moon Rocks
 - Moon Rocks: 3 + 60 = 63
 - Move to next round
+
+#### Insufficient Moon Rocks at Round Start
+If player cannot afford the round entry cost (10 MR) at the start of a new round:
+- **Check**: Happens before Round Start, verify `moonRocks >= 10`
+- If player has < 10 Moon Rocks, the game ends immediately
+- Player proceeds to final score / leaderboard screen
+- Note: This check is independent of the previous round's cash-out decision
+
+#### Level 7 Completion
+After completing Level 7 (the final level of a round):
+- No continue/cash-out decision is presented
+- Points are automatically converted to Moon Rocks (1:1)
+- Round ends and player proceeds to the next round (or game end if Round 5)
+
+#### Round 5, Level 7 Completion (Perfect Run)
+After completing Level 7 of Round 5:
+- Points are automatically converted to Moon Rocks (1:1)
+- Game ends immediately
+- Player proceeds to final score / leaderboard screen
 
 ## Implementation Notes
 
@@ -384,6 +413,13 @@ Key purchasing strategies:
 - **Break-even**: Need average ~45 Moon Rocks per round to break even
 - **Milestone Growth**: Later levels (70, 100, 150) require significant bag investment
 - **Risk Curve**: Higher levels offer better returns but increase failure risk exponentially
+
+### Point Calculation Rounding
+- **Rule**: All point calculations involving multipliers are truncated (rounded down) to the nearest integer
+- **Formula**: `floor(base_value × multiplier)`
+- **Examples**:
+  - Points(7) with 1.5x multiplier = floor(7 × 1.5) = floor(10.5) = 10 points
+  - Points Per Any Orb(1) with 8 orbs and 1.3x = floor(8 × 1 × 1.3) = floor(10.4) = 10 points
 
 ## Future Enhancements / Considerations
 1. **Additional Shop Tiers**: Ultra-rare or legendary tiers with extreme power/cost
