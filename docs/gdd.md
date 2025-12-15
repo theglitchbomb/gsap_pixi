@@ -66,8 +66,9 @@
 
 ### Level Progression
 - **Levels per Round**: 7 levels
-- **Level Entry Costs**:
-  - Level 1: 10 Moon Rocks (round entry)
+- **Round Entry**: Starting a round is equivalent to starting Level 1. The Level 1 cost is paid immediately upon round start.
+- **Level Entry Costs** (paid before entering each level):
+  - Level 1: 10 Moon Rocks (paid at round start)
   - Level 2: 1 Moon Rock
   - Level 3: 2 Moon Rocks
   - Level 4: 4 Moon Rocks
@@ -75,6 +76,7 @@
   - Level 6: 9 Moon Rocks
   - Level 7: 13 Moon Rocks
 - **Total Cost per Round**: 45 Moon Rocks (if all levels completed)
+- **Note**: If you lose at any level (including Level 1), the Moon Rocks paid to enter that level are lost.
 
 ## Level Mechanics
 
@@ -83,7 +85,7 @@
 - **Health**: 5 (resets each level)
 - **Multiplier**: 1.0x (resets each level)
 - **Milestone**: Varies by level (see progression below)
-- **Orb Bag**: Resets to base + shop purchases from previous level
+- **Orb Bag**: Resets to base + all cumulative shop purchases from previous levels
 - **Glitch Chips**: Carries over from previous level (0 if first level of round)
 
 ### Milestone Progression (Per Level)
@@ -223,7 +225,6 @@ When a level is completed, the player must choose:
   - Draw Bomb(2) → Take 2 damage (2 → 0 health) → **ROUND LOST**
 
 **Starting Bag Statistics:**
-- **Maximum Safe Points**: ~26-41 points if bombs avoided (3×5 + bonus orbs)
 - **Milestone for Level 1**: 12 points (achievable with ~2-3 good orbs)
 - **Risk Level**: HIGH (4 bombs / 11 orbs = 36% bomb rate)
 - **Total Damage if All Bombs Drawn**: 7 HP (exceeds starting 5 HP - instant loss)
@@ -303,8 +304,8 @@ When a level is completed, the player must choose:
 - **Income Sources**: 
   - Cash out (points → Moon Rocks at 1:1)
   - MoonRock orbs (direct earnings)
-- **Expenses**:
-  - Level 1 (round start): -10 Moon Rocks
+- **Expenses** (paid before entering each level):
+  - Level 1: -10 Moon Rocks (paid at round start)
   - Level 2: -1 Moon Rock
   - Level 3: -2 Moon Rocks
   - Level 4: -4 Moon Rocks
@@ -313,6 +314,7 @@ When a level is completed, the player must choose:
   - Level 7: -13 Moon Rocks
   - Full round completion: -45 Moon Rocks total
 - **Net Goal**: Earn more than spent to increase total score
+- **Loss Penalty**: Moon Rocks spent on level entry are non-refundable if you lose the round
 
 ### Point Conversion Rates
 - **Cash Out**: Points → Moon Rocks (1:1 conversion)
@@ -340,7 +342,9 @@ A player loses the entire round and all progress made within it if:
 
 #### Moon Rock Depletion (Insufficient Funds)
 If player cannot afford the next level cost:
-- **Forced Cash Out**: Player must cash out at current level
+- **Affordability Check**: Happens **before** the continue/cash-out decision is presented
+- If player cannot afford the next level, the "Continue" option is disabled
+- Player must cash out (or is forced to cash out automatically)
 - Convert accumulated points → Moon Rocks (1:1)
 - End current round and proceed to next round
 - If player has Moon Rocks remaining for the game, continue to next round
@@ -348,9 +352,9 @@ If player cannot afford the next level cost:
 
 **Example:**
 - Player completes Level 3, earns 60 points
-- Chooses to continue → 60 Glitch Chips
 - Moon Rocks: 3 (not enough for Level 4 cost of 4 MR)
-- **Forced to cash out** → 60 points become 60 Moon Rocks
+- **Continue option disabled** → Player must cash out
+- 60 points become 60 Moon Rocks
 - Moon Rocks: 3 + 60 = 63
 - Move to next round
 
