@@ -4,49 +4,80 @@
 import gsap from 'gsap';
 import { gameManager, Phase, OrbType, OutcomeStatus, MILESTONES, MAX_HEALTH, SHOP_ITEMS, ShopTier } from '../gameStateManager.js';
 
-// CRT Color Palette
+// CRT Color Palette - Consistent naming and usage
 const COLORS = {
-  terminalGreen: '#00ffaa',
-  bluePhosphor: '#0088ff',
-  darkGreenBg: '#001a0a',
-  darkBlue: '#0a1a2e',
-  brightGreen: '#00ff00',
-  warning: '#ff3333',
-  yellow: '#ffff00',
-  magenta: '#ff00ff',
-  white: '#ffffff',
-  cyan: '#00ffff',
+  // Primary colors
+  primary: '#00ffaa',      // Main terminal green - used for primary actions & text
+  secondary: '#0088ff',    // Blue phosphor - used for labels and secondary info
+  accent: '#00ffff',       // Cyan - used for points and highlights
+  
+  // Status colors
+  success: '#00ff66',      // Bright green - health and wins
+  warning: '#ffaa00',      // Amber - multipliers and warnings
+  danger: '#ff3344',       // Red - bombs and errors
+  
+  // Special colors
+  currency: '#ff44ff',     // Magenta - glitch chips
+  moonrock: '#aaccff',     // Light blue-white - moon rocks
+  
+  // Background
+  bgDark: '#001108',       // Darkest background
+  bgMid: '#001a0d',        // Mid background
+  bgLight: '#0a2a1a',      // Lighter accent background
+  
+  // Text
+  textPrimary: '#00ffaa',
+  textMuted: '#00aa7788',
 };
 
-// ASCII representations for orbs
+// ASCII representations for orbs - cleaner, more distinct symbols
 const ORB_ASCII = {
-  [OrbType.POINT]: '[*]',
-  [OrbType.BOMB]: '[X]',
-  [OrbType.HEALTH]: '[+]',
-  [OrbType.MULTIPLIER]: '[x]',
-  [OrbType.POINTS_PER_ANYORB]: '[#]',
-  [OrbType.POINTS_PER_BOMBPULLED]: '[@]',
-  [OrbType.GLITCH_CHIPS]: '[$]',
-  [OrbType.MOONROCKS]: '[O]',
+  [OrbType.POINT]: '[ P ]',
+  [OrbType.BOMB]: '[ ! ]',
+  [OrbType.HEALTH]: '[ + ]',
+  [OrbType.MULTIPLIER]: '[ x ]',
+  [OrbType.POINTS_PER_ANYORB]: '[ # ]',
+  [OrbType.POINTS_PER_BOMBPULLED]: '[ @ ]',
+  [OrbType.GLITCH_CHIPS]: '[ $ ]',
+  [OrbType.MOONROCKS]: '[ M ]',
 };
 
-// Orb colors for terminal style
+// Orb colors - using consistent color palette
 const ORB_COLORS = {
-  [OrbType.POINT]: COLORS.cyan,
-  [OrbType.BOMB]: COLORS.warning,
-  [OrbType.HEALTH]: COLORS.brightGreen,
-  [OrbType.MULTIPLIER]: COLORS.yellow,
-  [OrbType.POINTS_PER_ANYORB]: COLORS.bluePhosphor,
-  [OrbType.POINTS_PER_BOMBPULLED]: COLORS.terminalGreen,
-  [OrbType.GLITCH_CHIPS]: COLORS.magenta,
-  [OrbType.MOONROCKS]: COLORS.white,
+  [OrbType.POINT]: COLORS.accent,
+  [OrbType.BOMB]: COLORS.danger,
+  [OrbType.HEALTH]: COLORS.success,
+  [OrbType.MULTIPLIER]: COLORS.warning,
+  [OrbType.POINTS_PER_ANYORB]: COLORS.secondary,
+  [OrbType.POINTS_PER_BOMBPULLED]: COLORS.primary,
+  [OrbType.GLITCH_CHIPS]: COLORS.currency,
+  [OrbType.MOONROCKS]: COLORS.moonrock,
 };
 
-// Tier colors
+// Tier colors - clear visual hierarchy
 const TIER_COLORS = {
-  [ShopTier.COMMON]: COLORS.terminalGreen,
-  [ShopTier.RARE]: COLORS.bluePhosphor,
-  [ShopTier.COSMIC]: COLORS.magenta,
+  [ShopTier.COMMON]: COLORS.primary,
+  [ShopTier.RARE]: COLORS.secondary,
+  [ShopTier.COSMIC]: COLORS.currency,
+};
+
+// Typography scale - consistent sizing
+const FONT = {
+  xs: '12px',
+  sm: '14px',
+  md: '18px',
+  lg: '24px',
+  xl: '32px',
+  xxl: '42px',
+};
+
+// Spacing scale
+const SPACE = {
+  xs: '4px',
+  sm: '8px',
+  md: '12px',
+  lg: '16px',
+  xl: '24px',
 };
 
 export function createCRTTerminalUI(container) {
@@ -59,6 +90,7 @@ export function createCRTTerminalUI(container) {
   styleEl.textContent = `
     @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
     
+    /* ===== BASE CONTAINER ===== */
     .crt-container {
       font-family: 'VT323', 'Courier New', monospace;
       width: 100%;
@@ -67,7 +99,7 @@ export function createCRTTerminalUI(container) {
       max-height: 100vh;
       max-height: 100dvh;
       overflow: hidden;
-      background: ${COLORS.darkGreenBg};
+      background: ${COLORS.bgDark};
       position: relative;
       display: flex;
       flex-direction: column;
@@ -75,22 +107,25 @@ export function createCRTTerminalUI(container) {
       user-select: none;
     }
     
+    /* ===== CRT SCREEN FRAME ===== */
     .crt-screen {
       flex: 1;
       position: relative;
-      margin: 4px;
-      padding: 16px;
-      background: linear-gradient(135deg, ${COLORS.darkGreenBg} 0%, ${COLORS.darkBlue} 100%);
-      border: 3px solid ${COLORS.terminalGreen}33;
-      border-radius: 12px;
+      margin: ${SPACE.xs};
+      padding: ${SPACE.md};
+      background: linear-gradient(160deg, ${COLORS.bgMid} 0%, ${COLORS.bgDark} 50%, ${COLORS.bgLight}22 100%);
+      border: 2px solid ${COLORS.primary}44;
+      border-radius: 8px;
       box-shadow: 
-        inset 0 0 50px rgba(0, 255, 170, 0.1),
-        0 0 20px rgba(0, 255, 170, 0.3);
+        inset 0 0 60px ${COLORS.primary}08,
+        inset 0 2px 0 ${COLORS.primary}11,
+        0 0 30px ${COLORS.primary}22;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
     
+    /* ===== CRT EFFECTS ===== */
     .crt-scanlines {
       position: absolute;
       top: 0;
@@ -99,10 +134,10 @@ export function createCRTTerminalUI(container) {
       bottom: 0;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.12) 0px,
-        rgba(0, 0, 0, 0.12) 1px,
-        transparent 1px,
-        transparent 4px
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
       );
       pointer-events: none;
       z-index: 100;
@@ -114,7 +149,7 @@ export function createCRTTerminalUI(container) {
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 255, 170, 0.02);
+      background: ${COLORS.primary}03;
       pointer-events: none;
       z-index: 99;
     }
@@ -125,23 +160,36 @@ export function createCRTTerminalUI(container) {
       left: 0;
       right: 0;
       bottom: 0;
-      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
       pointer-events: none;
       z-index: 98;
     }
     
+    /* ===== HEADER ===== */
     .crt-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
-      border-bottom: 2px solid ${COLORS.terminalGreen}44;
-      color: ${COLORS.terminalGreen};
-      font-size: 20px;
-      text-shadow: 0 0 5px ${COLORS.terminalGreen}, 0 0 10px ${COLORS.terminalGreen}88;
+      padding: ${SPACE.sm} ${SPACE.md};
+      border-bottom: 1px solid ${COLORS.primary}33;
+      background: linear-gradient(180deg, ${COLORS.bgLight}44 0%, transparent 100%);
+      color: ${COLORS.primary};
+      font-size: ${FONT.md};
+      text-shadow: 0 0 8px ${COLORS.primary};
       flex-shrink: 0;
+      letter-spacing: 2px;
     }
     
+    .crt-header .header-left {
+      font-weight: bold;
+    }
+    
+    .crt-header .header-right {
+      color: ${COLORS.moonrock};
+      text-shadow: 0 0 8px ${COLORS.moonrock};
+    }
+    
+    /* ===== CONTENT AREA ===== */
     .crt-content {
       flex: 1;
       display: flex;
@@ -157,129 +205,245 @@ export function createCRTTerminalUI(container) {
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: ${SPACE.md};
       min-height: 0;
       overflow-y: auto;
     }
     
+    /* ===== TYPOGRAPHY ===== */
     .crt-text {
-      color: ${COLORS.terminalGreen};
-      text-shadow: 0 0 5px ${COLORS.terminalGreen}, 0 0 10px ${COLORS.terminalGreen}66;
-      font-size: 24px;
+      color: ${COLORS.textPrimary};
+      text-shadow: 0 0 6px ${COLORS.primary}, 0 0 12px ${COLORS.primary}44;
+      font-size: ${FONT.lg};
       line-height: 1.4;
     }
     
-    .crt-prompt {
-      color: ${COLORS.bluePhosphor};
-      text-shadow: 0 0 5px ${COLORS.bluePhosphor}, 0 0 10px ${COLORS.bluePhosphor}66;
+    .crt-text-sm {
+      font-size: ${FONT.md};
     }
     
+    .crt-prompt {
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 6px ${COLORS.secondary};
+    }
+    
+    .crt-label {
+      font-size: ${FONT.sm};
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 4px ${COLORS.secondary};
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    
+    .crt-value {
+      font-size: ${FONT.xl};
+      color: ${COLORS.primary};
+      text-shadow: 0 0 10px ${COLORS.primary};
+    }
+    
+    /* ===== BUTTONS ===== */
     .crt-btn {
       font-family: 'VT323', 'Courier New', monospace;
-      background: transparent;
-      border: 3px solid ${COLORS.terminalGreen};
-      color: ${COLORS.terminalGreen};
-      padding: 18px 32px;
-      font-size: 28px;
+      background: linear-gradient(180deg, ${COLORS.bgLight}66 0%, ${COLORS.bgDark} 100%);
+      border: 2px solid ${COLORS.primary};
+      border-radius: 4px;
+      color: ${COLORS.primary};
+      padding: ${SPACE.lg} ${SPACE.xl};
+      font-size: ${FONT.lg};
+      letter-spacing: 2px;
       cursor: pointer;
-      text-shadow: 0 0 5px ${COLORS.terminalGreen};
-      box-shadow: 0 0 15px ${COLORS.terminalGreen}44, inset 0 0 15px ${COLORS.terminalGreen}22;
-      transition: all 0.1s;
-      margin: 8px;
-      min-height: 64px;
-      min-width: 200px;
+      text-shadow: 0 0 6px ${COLORS.primary};
+      box-shadow: 
+        0 0 12px ${COLORS.primary}44,
+        inset 0 1px 0 ${COLORS.primary}22,
+        inset 0 0 20px ${COLORS.primary}11;
+      transition: all 0.15s ease;
+      margin: ${SPACE.sm};
+      min-height: 56px;
+      min-width: 180px;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .crt-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, ${COLORS.primary}22, transparent);
+      transition: left 0.4s ease;
+    }
+    
+    .crt-btn:hover::before,
+    .crt-btn:focus::before {
+      left: 100%;
     }
     
     .crt-btn:active {
-      background: ${COLORS.terminalGreen}33;
-      box-shadow: 0 0 25px ${COLORS.terminalGreen}aa, inset 0 0 25px ${COLORS.terminalGreen}55;
-      transform: scale(0.98);
+      background: ${COLORS.primary}22;
+      box-shadow: 
+        0 0 20px ${COLORS.primary}66,
+        inset 0 0 30px ${COLORS.primary}33;
+      transform: scale(0.97);
     }
     
     .crt-btn:disabled {
-      opacity: 0.3;
+      opacity: 0.35;
       cursor: not-allowed;
+      box-shadow: none;
+    }
+    
+    .crt-btn:disabled::before {
+      display: none;
+    }
+    
+    .crt-btn-primary {
+      border-color: ${COLORS.accent};
+      color: ${COLORS.accent};
+      text-shadow: 0 0 8px ${COLORS.accent};
+      box-shadow: 
+        0 0 15px ${COLORS.accent}44,
+        inset 0 0 25px ${COLORS.accent}11;
+    }
+    
+    .crt-btn-primary:active {
+      background: ${COLORS.accent}22;
+      box-shadow: 0 0 25px ${COLORS.accent}66;
+    }
+    
+    .crt-btn-success {
+      border-color: ${COLORS.success};
+      color: ${COLORS.success};
+      text-shadow: 0 0 8px ${COLORS.success};
+      box-shadow: 
+        0 0 15px ${COLORS.success}44,
+        inset 0 0 25px ${COLORS.success}11;
+    }
+    
+    .crt-btn-success:active {
+      background: ${COLORS.success}22;
     }
     
     .crt-btn-danger {
-      border-color: ${COLORS.warning};
-      color: ${COLORS.warning};
-      text-shadow: 0 0 5px ${COLORS.warning};
-      box-shadow: 0 0 15px ${COLORS.warning}44, inset 0 0 15px ${COLORS.warning}22;
+      border-color: ${COLORS.danger};
+      color: ${COLORS.danger};
+      text-shadow: 0 0 8px ${COLORS.danger};
+      box-shadow: 
+        0 0 15px ${COLORS.danger}44,
+        inset 0 0 25px ${COLORS.danger}11;
     }
     
-    .crt-btn-blue {
-      border-color: ${COLORS.bluePhosphor};
-      color: ${COLORS.bluePhosphor};
-      text-shadow: 0 0 5px ${COLORS.bluePhosphor};
-      box-shadow: 0 0 15px ${COLORS.bluePhosphor}44, inset 0 0 15px ${COLORS.bluePhosphor}22;
+    .crt-btn-danger:active {
+      background: ${COLORS.danger}22;
     }
     
+    .crt-btn-secondary {
+      border-color: ${COLORS.secondary};
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 8px ${COLORS.secondary};
+      box-shadow: 
+        0 0 15px ${COLORS.secondary}44,
+        inset 0 0 25px ${COLORS.secondary}11;
+    }
+    
+    /* ===== STAT PANELS ===== */
     .crt-stats {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: ${SPACE.md};
       width: 100%;
-      max-width: 100%;
-      margin-bottom: 20px;
+      max-width: 400px;
+      margin-bottom: ${SPACE.lg};
     }
     
     .crt-stat {
       text-align: center;
-      padding: 12px 8px;
-      border: 2px solid ${COLORS.terminalGreen}33;
-      border-radius: 8px;
+      padding: ${SPACE.md};
+      background: ${COLORS.bgDark}88;
+      border: 1px solid ${COLORS.primary}22;
+      border-radius: 4px;
+      position: relative;
+    }
+    
+    .crt-stat::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, ${COLORS.primary}44, transparent);
     }
     
     .crt-stat-label {
-      font-size: 18px;
-      color: ${COLORS.bluePhosphor};
-      text-shadow: 0 0 3px ${COLORS.bluePhosphor};
+      font-size: ${FONT.sm};
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 4px ${COLORS.secondary};
       text-transform: uppercase;
-      margin-bottom: 4px;
+      letter-spacing: 1px;
+      margin-bottom: ${SPACE.xs};
     }
     
     .crt-stat-value {
-      font-size: 36px;
-      color: ${COLORS.terminalGreen};
-      text-shadow: 0 0 10px ${COLORS.terminalGreen};
+      font-size: ${FONT.xl};
+      color: ${COLORS.primary};
+      text-shadow: 0 0 10px ${COLORS.primary};
     }
     
+    /* ===== HEALTH DISPLAY ===== */
     .crt-health {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      font-size: 28px;
+      gap: ${SPACE.sm};
+      font-size: ${FONT.lg};
       flex-wrap: wrap;
     }
     
     .crt-heart {
-      color: ${COLORS.brightGreen};
-      text-shadow: 0 0 8px ${COLORS.brightGreen};
+      color: ${COLORS.success};
+      text-shadow: 0 0 10px ${COLORS.success};
+      transition: all 0.2s ease;
     }
     
     .crt-heart-empty {
-      color: ${COLORS.terminalGreen}44;
+      color: ${COLORS.success}33;
+      text-shadow: none;
     }
     
+    /* ===== PROGRESS BAR ===== */
     .crt-progress {
       width: 100%;
       max-width: 100%;
-      height: 32px;
-      border: 2px solid ${COLORS.terminalGreen}66;
-      border-radius: 4px;
+      height: 24px;
+      background: ${COLORS.bgDark};
+      border: 1px solid ${COLORS.primary}44;
+      border-radius: 2px;
       position: relative;
-      margin: 12px 0;
+      margin: ${SPACE.md} 0;
+      overflow: hidden;
     }
     
     .crt-progress-bar {
       height: 100%;
-      background: ${COLORS.terminalGreen};
-      box-shadow: 0 0 15px ${COLORS.terminalGreen};
-      transition: width 0.3s;
-      border-radius: 2px;
+      background: linear-gradient(90deg, ${COLORS.primary}cc, ${COLORS.accent});
+      box-shadow: 0 0 12px ${COLORS.primary}88;
+      transition: width 0.3s ease;
+      position: relative;
+    }
+    
+    .crt-progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: ${COLORS.accent};
+      box-shadow: 0 0 8px ${COLORS.accent};
     }
     
     .crt-progress-text {
@@ -287,90 +451,115 @@ export function createCRTTerminalUI(container) {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 20px;
-      color: ${COLORS.darkGreenBg};
+      font-size: ${FONT.sm};
+      color: ${COLORS.bgDark};
       mix-blend-mode: difference;
       font-weight: bold;
+      letter-spacing: 1px;
     }
     
+    /* ===== ORB DISPLAY ===== */
     .crt-orb-display {
-      font-size: 48px;
-      margin: 20px 0;
-      min-height: 64px;
+      font-size: ${FONT.xxl};
+      margin: ${SPACE.lg} 0;
+      min-height: 60px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     
+    /* ===== SHOP ===== */
     .crt-shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: ${SPACE.sm};
       width: 100%;
       max-width: 100%;
       overflow-y: auto;
-      max-height: 50vh;
-      padding: 8px;
+      max-height: 55vh;
+      padding: ${SPACE.sm};
     }
     
     .crt-shop-item {
-      border: 2px solid ${COLORS.terminalGreen}44;
-      border-radius: 8px;
-      padding: 16px 12px;
+      background: ${COLORS.bgDark}88;
+      border: 1px solid ${COLORS.primary}33;
+      border-radius: 4px;
+      padding: ${SPACE.md} ${SPACE.sm};
       text-align: center;
-      font-size: 18px;
       cursor: pointer;
       touch-action: manipulation;
-      min-height: 100px;
+      min-height: 90px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       -webkit-tap-highlight-color: transparent;
+      transition: all 0.15s ease;
+    }
+    
+    .crt-shop-item:hover:not(.disabled) {
+      border-color: ${COLORS.primary}88;
+      background: ${COLORS.primary}11;
     }
     
     .crt-shop-item:active:not(.disabled) {
-      background: ${COLORS.terminalGreen}33;
+      background: ${COLORS.primary}22;
       transform: scale(0.98);
     }
     
     .crt-shop-item.disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
     }
     
     .crt-shop-item-orb {
-      font-size: 32px;
-      margin-bottom: 8px;
+      font-size: ${FONT.lg};
+      margin-bottom: ${SPACE.xs};
+    }
+    
+    .crt-shop-item-desc {
+      font-size: ${FONT.sm};
+      margin-bottom: ${SPACE.xs};
     }
     
     .crt-shop-item-price {
-      font-size: 22px;
-      color: ${COLORS.magenta};
-      text-shadow: 0 0 5px ${COLORS.magenta};
-      margin-top: 4px;
+      font-size: ${FONT.md};
+      color: ${COLORS.currency};
+      text-shadow: 0 0 6px ${COLORS.currency};
+      padding: ${SPACE.xs} ${SPACE.sm};
+      background: ${COLORS.currency}11;
+      border-radius: 2px;
     }
     
+    /* ===== TITLES ===== */
     .crt-title {
-      font-size: 36px;
-      margin-bottom: 12px;
+      font-size: ${FONT.xl};
+      margin-bottom: ${SPACE.md};
       text-align: center;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    
+    .crt-title-lg {
+      font-size: ${FONT.xxl};
     }
     
     .crt-subtitle {
-      font-size: 22px;
-      margin-bottom: 20px;
+      font-size: ${FONT.md};
+      margin-bottom: ${SPACE.lg};
       text-align: center;
-      color: ${COLORS.bluePhosphor};
-      text-shadow: 0 0 5px ${COLORS.bluePhosphor};
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 6px ${COLORS.secondary};
+      letter-spacing: 1px;
     }
     
+    /* ===== ACTIONS ===== */
     .crt-actions {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      margin-top: 16px;
+      gap: ${SPACE.sm};
+      margin-top: ${SPACE.lg};
       width: 100%;
     }
     
@@ -378,19 +567,21 @@ export function createCRTTerminalUI(container) {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: ${SPACE.sm};
       width: 100%;
     }
     
+    /* ===== BOOT SEQUENCE ===== */
     .crt-boot-text {
-      font-size: 20px;
-      color: ${COLORS.terminalGreen};
-      text-shadow: 0 0 5px ${COLORS.terminalGreen};
+      font-size: ${FONT.md};
+      color: ${COLORS.primary};
+      text-shadow: 0 0 6px ${COLORS.primary};
       white-space: pre-wrap;
       text-align: left;
       width: 100%;
       max-width: 100%;
-      padding: 0 16px;
+      padding: 0 ${SPACE.md};
+      line-height: 1.6;
     }
     
     .crt-cursor {
@@ -402,61 +593,68 @@ export function createCRTTerminalUI(container) {
       51%, 100% { opacity: 0; }
     }
     
+    /* ===== ALERTS ===== */
     .crt-warning {
-      color: ${COLORS.warning};
-      text-shadow: 0 0 10px ${COLORS.warning};
+      color: ${COLORS.danger};
+      text-shadow: 0 0 12px ${COLORS.danger};
       animation: warningPulse 0.5s infinite;
     }
     
     @keyframes warningPulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+      50% { opacity: 0.6; }
     }
     
+    /* ===== FOOTER ===== */
     .crt-footer {
-      padding: 10px 12px;
-      border-top: 2px solid ${COLORS.terminalGreen}44;
-      font-size: 18px;
-      color: ${COLORS.terminalGreen}aa;
+      padding: ${SPACE.sm} ${SPACE.md};
+      border-top: 1px solid ${COLORS.primary}22;
+      font-size: ${FONT.sm};
+      color: ${COLORS.textMuted};
       text-align: center;
       flex-shrink: 0;
+      letter-spacing: 1px;
+      background: linear-gradient(0deg, ${COLORS.bgLight}22 0%, transparent 100%);
     }
     
     .crt-skip-hint {
-      font-size: 20px;
-      color: ${COLORS.terminalGreen}66;
+      font-size: ${FONT.md};
+      color: ${COLORS.textMuted};
     }
     
-    /* Level Active - New Layout Styles */
+    /* ===== LEVEL ACTIVE LAYOUT ===== */
     .crt-level-top {
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      gap: 8px;
+      gap: ${SPACE.sm};
       width: 100%;
-      margin-bottom: 16px;
+      margin-bottom: ${SPACE.md};
     }
     
     .crt-top-btn {
       font-family: 'VT323', 'Courier New', monospace;
-      background: transparent;
-      border: 2px solid ${COLORS.terminalGreen};
-      color: ${COLORS.terminalGreen};
-      padding: 12px 16px;
-      font-size: 20px;
+      background: ${COLORS.bgDark}cc;
+      border: 1px solid ${COLORS.danger}66;
+      border-radius: 4px;
+      color: ${COLORS.danger};
+      padding: ${SPACE.sm} ${SPACE.md};
+      font-size: ${FONT.sm};
       cursor: pointer;
-      text-shadow: 0 0 5px ${COLORS.terminalGreen};
-      box-shadow: 0 0 10px ${COLORS.terminalGreen}33;
+      text-shadow: 0 0 6px ${COLORS.danger};
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 80px;
+      min-width: 65px;
+      letter-spacing: 1px;
+      transition: all 0.15s ease;
     }
     
     .crt-top-btn:active {
-      background: ${COLORS.terminalGreen}22;
+      background: ${COLORS.danger}22;
+      border-color: ${COLORS.danger};
     }
     
     .crt-score-panel {
@@ -465,22 +663,35 @@ export function createCRTTerminalUI(container) {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 2px solid ${COLORS.terminalGreen}44;
-      padding: 8px 16px;
-      background: ${COLORS.darkGreenBg}88;
+      border: 1px solid ${COLORS.accent}44;
+      border-radius: 4px;
+      padding: ${SPACE.sm} ${SPACE.md};
+      background: ${COLORS.bgDark}88;
+      position: relative;
+    }
+    
+    .crt-score-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, ${COLORS.accent}66, transparent);
     }
     
     .crt-score-main {
-      font-size: 48px;
-      color: ${COLORS.terminalGreen};
-      text-shadow: 0 0 15px ${COLORS.terminalGreen};
+      font-size: ${FONT.xxl};
+      color: ${COLORS.accent};
+      text-shadow: 0 0 15px ${COLORS.accent};
       line-height: 1;
     }
     
     .crt-score-goal {
-      font-size: 18px;
-      color: ${COLORS.bluePhosphor};
-      text-shadow: 0 0 5px ${COLORS.bluePhosphor};
+      font-size: ${FONT.sm};
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 4px ${COLORS.secondary};
+      letter-spacing: 1px;
     }
     
     .crt-mult-box {
@@ -488,53 +699,62 @@ export function createCRTTerminalUI(container) {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 3px solid ${COLORS.yellow};
-      padding: 8px 16px;
-      min-width: 70px;
-      background: ${COLORS.darkGreenBg}88;
+      border: 2px solid ${COLORS.warning};
+      border-radius: 4px;
+      padding: ${SPACE.sm} ${SPACE.md};
+      min-width: 65px;
+      background: ${COLORS.warning}11;
     }
     
     .crt-mult-value {
-      font-size: 36px;
-      color: ${COLORS.yellow};
-      text-shadow: 0 0 10px ${COLORS.yellow};
+      font-size: ${FONT.xl};
+      color: ${COLORS.warning};
+      text-shadow: 0 0 12px ${COLORS.warning};
       line-height: 1;
     }
     
     .crt-mult-label {
-      font-size: 14px;
-      color: ${COLORS.yellow}aa;
+      font-size: ${FONT.xs};
+      color: ${COLORS.warning}aa;
+      letter-spacing: 1px;
     }
     
     .crt-recent-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: ${SPACE.md};
       width: 100%;
-      padding: 8px 12px;
-      border: 1px solid ${COLORS.terminalGreen}33;
-      margin-bottom: 16px;
+      padding: ${SPACE.sm} ${SPACE.md};
+      background: ${COLORS.bgDark}66;
+      border: 1px solid ${COLORS.primary}22;
+      border-radius: 4px;
+      margin-bottom: ${SPACE.md};
       overflow-x: auto;
     }
     
     .crt-recent-label {
-      font-size: 16px;
-      color: ${COLORS.bluePhosphor};
-      text-shadow: 0 0 3px ${COLORS.bluePhosphor};
+      font-size: ${FONT.sm};
+      color: ${COLORS.secondary};
+      text-shadow: 0 0 4px ${COLORS.secondary};
       flex-shrink: 0;
+      letter-spacing: 1px;
     }
     
     .crt-recent-orbs {
       display: flex;
-      gap: 8px;
+      gap: ${SPACE.sm};
       flex-wrap: nowrap;
     }
     
     .crt-recent-orb {
-      font-size: 24px;
+      font-size: ${FONT.md};
       flex-shrink: 0;
+      padding: 2px 4px;
+      background: ${COLORS.bgDark}88;
+      border-radius: 2px;
     }
     
+    /* ===== PULL BUTTON AREA ===== */
     .crt-pull-area {
       flex: 1;
       display: flex;
@@ -542,97 +762,209 @@ export function createCRTTerminalUI(container) {
       align-items: center;
       justify-content: center;
       width: 100%;
+      padding: ${SPACE.md} 0;
     }
     
     .crt-pull-btn {
       font-family: 'VT323', 'Courier New', monospace;
-      width: 200px;
-      height: 200px;
+      width: 180px;
+      height: 180px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, ${COLORS.darkBlue}, ${COLORS.darkGreenBg});
-      border: 4px solid ${COLORS.terminalGreen};
-      color: ${COLORS.terminalGreen};
-      font-size: 32px;
+      background: radial-gradient(circle at 35% 35%, ${COLORS.bgLight} 0%, ${COLORS.bgDark} 60%, ${COLORS.bgDark} 100%);
+      border: 3px solid ${COLORS.primary};
+      color: ${COLORS.primary};
+      font-size: ${FONT.xl};
       cursor: pointer;
-      text-shadow: 0 0 10px ${COLORS.terminalGreen};
+      text-shadow: 0 0 12px ${COLORS.primary};
       box-shadow: 
-        0 0 30px ${COLORS.terminalGreen}44,
-        inset 0 0 30px ${COLORS.terminalGreen}22,
-        0 8px 20px rgba(0,0,0,0.5);
+        0 0 25px ${COLORS.primary}44,
+        inset 0 0 40px ${COLORS.primary}15,
+        0 6px 20px rgba(0,0,0,0.4);
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s, box-shadow 0.1s;
+      gap: ${SPACE.sm};
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    
+    .crt-pull-btn::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      border-radius: 50%;
+      border: 1px solid ${COLORS.primary}33;
     }
     
     .crt-pull-btn:active {
       transform: scale(0.95);
       box-shadow: 
-        0 0 40px ${COLORS.terminalGreen}66,
-        inset 0 0 40px ${COLORS.terminalGreen}33,
-        0 4px 10px rgba(0,0,0,0.3);
+        0 0 40px ${COLORS.primary}66,
+        inset 0 0 50px ${COLORS.primary}25,
+        0 2px 10px rgba(0,0,0,0.3);
     }
     
     .crt-pull-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
     }
     
     .crt-pull-text {
-      font-size: 36px;
+      font-size: ${FONT.xl};
       font-weight: bold;
+      letter-spacing: 2px;
     }
     
     .crt-pull-stats {
-      font-size: 20px;
+      font-size: ${FONT.md};
       display: flex;
-      gap: 12px;
+      gap: ${SPACE.md};
     }
     
     .crt-pull-orb-count {
-      color: ${COLORS.cyan};
-      text-shadow: 0 0 5px ${COLORS.cyan};
+      color: ${COLORS.accent};
+      text-shadow: 0 0 6px ${COLORS.accent};
     }
     
     .crt-pull-health {
-      color: ${COLORS.brightGreen};
-      text-shadow: 0 0 5px ${COLORS.brightGreen};
+      color: ${COLORS.success};
+      text-shadow: 0 0 6px ${COLORS.success};
     }
     
+    /* ===== LAST ORB DISPLAY ===== */
     .crt-last-orb {
-      font-size: 42px;
-      margin: 16px 0;
-      min-height: 50px;
+      font-size: ${FONT.xl};
+      margin: ${SPACE.md} 0;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: ${SPACE.sm} ${SPACE.lg};
+      background: ${COLORS.bgDark}88;
+      border-radius: 4px;
+      border: 1px solid ${COLORS.primary}22;
     }
     
+    .crt-last-orb-empty {
+      color: ${COLORS.textMuted};
+      font-size: ${FONT.sm};
+    }
+    
+    /* ===== BAG CONTENTS ===== */
     .crt-bag-contents {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: ${SPACE.sm};
       width: 100%;
-      padding: 12px;
-      border: 1px solid ${COLORS.terminalGreen}33;
-      margin-top: 16px;
+      padding: ${SPACE.md};
+      background: ${COLORS.bgDark}66;
+      border: 1px solid ${COLORS.primary}22;
+      border-radius: 4px;
+      margin-top: ${SPACE.md};
     }
     
     .crt-bag-item {
-      font-size: 20px;
+      font-size: ${FONT.sm};
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      padding: 2px 6px;
+      background: ${COLORS.bgDark};
+      border-radius: 2px;
     }
     
     .crt-bag-count {
-      font-size: 18px;
-      color: ${COLORS.terminalGreen}aa;
+      font-size: ${FONT.sm};
+      color: ${COLORS.textMuted};
+    }
+    
+    /* ===== GAME OVER SCREEN ===== */
+    .crt-game-over {
+      text-align: center;
+      padding: ${SPACE.lg};
+    }
+    
+    .crt-game-over-title {
+      font-size: ${FONT.xl};
+      color: ${COLORS.danger};
+      text-shadow: 0 0 20px ${COLORS.danger};
+      letter-spacing: 4px;
+      margin-bottom: ${SPACE.lg};
+      animation: warningPulse 1s infinite;
+    }
+    
+    .crt-final-stats {
+      background: ${COLORS.bgDark}88;
+      border: 1px solid ${COLORS.primary}33;
+      border-radius: 4px;
+      padding: ${SPACE.lg};
+      margin: ${SPACE.lg} 0;
+      text-align: left;
+    }
+    
+    .crt-final-stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: ${SPACE.sm} 0;
+      border-bottom: 1px solid ${COLORS.primary}22;
+      font-size: ${FONT.md};
+    }
+    
+    .crt-final-stat-row:last-child {
+      border-bottom: none;
+    }
+    
+    .crt-final-stat-label {
+      color: ${COLORS.secondary};
+    }
+    
+    .crt-final-stat-value {
+      color: ${COLORS.primary};
+      text-shadow: 0 0 6px ${COLORS.primary};
+    }
+    
+    .crt-final-score {
+      font-size: ${FONT.xxl};
+      color: ${COLORS.moonrock};
+      text-shadow: 0 0 20px ${COLORS.moonrock};
+      margin: ${SPACE.md} 0;
+    }
+    
+    /* ===== LEVEL COMPLETE ===== */
+    .crt-level-complete-title {
+      font-size: ${FONT.xl};
+      color: ${COLORS.success};
+      text-shadow: 0 0 15px ${COLORS.success};
+      letter-spacing: 3px;
+      margin-bottom: ${SPACE.lg};
+    }
+    
+    .crt-level-points {
+      font-size: ${FONT.xxl};
+      color: ${COLORS.accent};
+      text-shadow: 0 0 15px ${COLORS.accent};
+    }
+    
+    .crt-decision-info {
+      font-size: ${FONT.md};
+      margin: ${SPACE.lg} 0;
+      padding: ${SPACE.md};
+      background: ${COLORS.bgDark}66;
+      border-radius: 4px;
+      border: 1px solid ${COLORS.primary}22;
+    }
+    
+    .crt-decision-row {
+      display: flex;
+      justify-content: space-between;
+      padding: ${SPACE.sm} 0;
     }
   `;
   
@@ -647,13 +979,13 @@ export function createCRTTerminalUI(container) {
       <div class="crt-flicker"></div>
       <div class="crt-curvature"></div>
       <div class="crt-header">
-        <span class="header-left">GLITCH_BOMB v1.0</span>
-        <span class="header-right"></span>
+        <span class="header-left">GLITCH BOMB</span>
+        <span class="header-right">1000 MR</span>
       </div>
       <div class="crt-content">
         <div class="crt-main"></div>
       </div>
-      <div class="crt-footer">SYS.READY</div>
+      <div class="crt-footer">SYSTEM ONLINE</div>
     </div>
   `;
   container.appendChild(crtContainer);
@@ -728,7 +1060,12 @@ export function createCRTTerminalUI(container) {
     bootAbortController = new AbortController();
     const signal = bootAbortController.signal;
     
-    mainArea.innerHTML = '<div class="crt-boot-text"></div><div class="crt-skip-hint" style="position: absolute; bottom: 30px; left: 0; right: 0; text-align: center;">[ TAP TO SKIP ]</div>';
+    mainArea.innerHTML = `
+      <div class="crt-boot-text"></div>
+      <div class="crt-skip-hint" style="position: absolute; bottom: 20px; left: 0; right: 0; text-align: center;">
+        [ TAP ANYWHERE TO SKIP ]
+      </div>
+    `;
     const bootText = mainArea.querySelector('.crt-boot-text');
     
     // Add click listener to skip
@@ -738,21 +1075,22 @@ export function createCRTTerminalUI(container) {
     const lines = [
       '> INITIALIZING SYSTEM...',
       '> LOADING GLITCH_BOMB.EXE',
-      '> MEMORY CHECK: OK',
-      '> QUANTUM CORE: ONLINE',
-      '> ORB MATRIX: CALIBRATED',
+      '> MEMORY CHECK.......... OK',
+      '> QUANTUM CORE.......... ONLINE',
+      '> ORB MATRIX............ CALIBRATED',
+      '> MOON ROCK RESERVES.... LOADED',
       '',
-      '> READY_',
+      '> SYSTEM READY_',
     ];
     
     try {
       for (const line of lines) {
         if (signal.aborted) return;
-        await typeLine(bootText, line, 15);
+        await typeLine(bootText, line, 12);
         if (signal.aborted) return;
         bootText.textContent += '\n';
         await new Promise((r, reject) => {
-          const timeout = setTimeout(r, 100);
+          const timeout = setTimeout(r, 80);
           signal.addEventListener('abort', () => {
             clearTimeout(timeout);
             reject(new Error('aborted'));
@@ -762,7 +1100,7 @@ export function createCRTTerminalUI(container) {
       
       if (signal.aborted) return;
       await new Promise((r, reject) => {
-        const timeout = setTimeout(r, 500);
+        const timeout = setTimeout(r, 400);
         signal.addEventListener('abort', () => {
           clearTimeout(timeout);
           reject(new Error('aborted'));
@@ -806,29 +1144,33 @@ export function createCRTTerminalUI(container) {
   
   function renderRoundStart(snapshot) {
     const { game, actions } = snapshot;
+    const nextRound = game.round + 1;
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-text">GLITCH BOMB</div>
-      <div class="crt-subtitle">> QUANTUM ORB EXTRACTION</div>
+      <div class="crt-title crt-title-lg crt-text">GLITCH BOMB</div>
+      <div class="crt-subtitle">QUANTUM ORB EXTRACTION</div>
       
       <div class="crt-stats">
         <div class="crt-stat">
           <div class="crt-stat-label">MOON ROCKS</div>
-          <div class="crt-stat-value">${game.moonRocks}</div>
+          <div class="crt-stat-value" style="color: ${COLORS.moonrock}; text-shadow: 0 0 10px ${COLORS.moonrock};">${game.moonRocks}</div>
         </div>
         <div class="crt-stat">
           <div class="crt-stat-label">ROUND</div>
-          <div class="crt-stat-value">${game.round}/5</div>
+          <div class="crt-stat-value">${nextRound} / 5</div>
         </div>
       </div>
       
-      <div class="crt-text" style="margin: 20px 0; text-align: center;">
-        <span class="crt-prompt">> </span>ENTRY COST: 10 ROCKS
+      <div class="crt-decision-info">
+        <div class="crt-decision-row">
+          <span class="crt-label">ENTRY COST</span>
+          <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">10 ROCKS</span>
+        </div>
       </div>
       
       <div class="crt-actions">
-        <button class="crt-btn" id="btn-start" ${!actions.startRound ? 'disabled' : ''}>
-          START ROUND
+        <button class="crt-btn crt-btn-primary" id="btn-start" ${!actions.startRound ? 'disabled' : ''}>
+          INITIATE ROUND
         </button>
       </div>
     `;
@@ -837,17 +1179,18 @@ export function createCRTTerminalUI(container) {
     startBtn?.addEventListener('click', () => {
       if (actions.startRound) {
         gsap.to(startBtn, { 
-          opacity: 0.5, 
+          scale: 0.95,
           duration: 0.1, 
           yoyo: true, 
-          repeat: 1 
+          repeat: 1,
+          ease: 'power2.out'
         });
         gameManager.doStartRound();
       }
     });
     
-    headerRight.textContent = `${game.moonRocks}`;
-    footer.textContent = actions.startRound ? 'TAP START TO BEGIN' : 'NEED MORE ROCKS';
+    headerRight.textContent = `${game.moonRocks} MR`;
+    footer.textContent = actions.startRound ? 'TAP TO BEGIN' : 'INSUFFICIENT ROCKS';
   }
   
   function renderLevelActive(snapshot) {
@@ -861,7 +1204,7 @@ export function createCRTTerminalUI(container) {
           const ascii = ORB_ASCII[orb.type];
           return `<span class="crt-recent-orb" style="color: ${color}; text-shadow: 0 0 8px ${color};">${ascii}</span>`;
         }).join('')
-      : '<span style="color: ${COLORS.terminalGreen}44;">---</span>';
+      : `<span style="color: ${COLORS.textMuted};">NO ORBS DRAWN</span>`;
     
     // Build last drawn orb display
     let lastOrbHtml = '';
@@ -870,7 +1213,9 @@ export function createCRTTerminalUI(container) {
       const ascii = ORB_ASCII[lastDrawnOrb.type];
       const desc = getOrbDescription(lastDrawnOrb);
       const extraClass = lastDrawnOrb.type === OrbType.BOMB ? 'crt-warning' : '';
-      lastOrbHtml = `<span style="color: ${color}; text-shadow: 0 0 15px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
+      lastOrbHtml = `<span style="color: ${color}; text-shadow: 0 0 12px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
+    } else {
+      lastOrbHtml = `<span class="crt-last-orb-empty">DRAW TO BEGIN</span>`;
     }
     
     // Build bag contents display
@@ -880,14 +1225,14 @@ export function createCRTTerminalUI(container) {
       .map(([type, count]) => {
         const color = ORB_COLORS[type];
         const ascii = ORB_ASCII[type];
-        return `<span class="crt-bag-item"><span style="color: ${color}; text-shadow: 0 0 5px ${color};">${ascii}</span><span class="crt-bag-count">x${count}</span></span>`;
+        return `<span class="crt-bag-item"><span style="color: ${color}; text-shadow: 0 0 4px ${color};">${ascii}</span><span class="crt-bag-count">x${count}</span></span>`;
       }).join('');
     
     mainArea.innerHTML = `
-      <!-- Top Row: Cash Out | Score/Goal | Multiplier -->
+      <!-- Top Row: Forfeit | Score/Goal | Multiplier -->
       <div class="crt-level-top">
         <button class="crt-top-btn" id="btn-cashout-early">
-          CASH<br>OUT
+          FORFEIT
         </button>
         
         <div class="crt-score-panel">
@@ -903,7 +1248,7 @@ export function createCRTTerminalUI(container) {
       
       <!-- Recent Orbs Row -->
       <div class="crt-recent-row">
-        <span class="crt-recent-label">RECENT:</span>
+        <span class="crt-recent-label">HISTORY</span>
         <div class="crt-recent-orbs">
           ${recentOrbsHtml}
         </div>
@@ -917,32 +1262,29 @@ export function createCRTTerminalUI(container) {
       <!-- Central Pull Button Area -->
       <div class="crt-pull-area">
         <button class="crt-pull-btn" id="btn-draw" ${!actions.drawOrb ? 'disabled' : ''}>
-          <span class="crt-pull-text">PULL<br>ORB</span>
+          <span class="crt-pull-text">PULL</span>
           <span class="crt-pull-stats">
-            <span class="crt-pull-orb-count">*${level?.orbsRemaining || 0}</span>
-            <span class="crt-pull-health">+${level?.health || 0}</span>
+            <span class="crt-pull-orb-count">${level?.orbsRemaining || 0} ORBS</span>
+            <span class="crt-pull-health">${level?.health || 0} HP</span>
           </span>
         </button>
       </div>
       
       <!-- Bag Contents -->
       <div class="crt-bag-contents">
-        ${bagItemsHtml || '<span style="color: ' + COLORS.terminalGreen + '66;">BAG EMPTY</span>'}
+        ${bagItemsHtml || `<span style="color: ${COLORS.textMuted};">EMPTY BAG</span>`}
       </div>
     `;
     
-    // Cash out early button handler - forfeit current level and return to round start
+    // Forfeit button handler
     const cashoutBtn = mainArea.querySelector('#btn-cashout-early');
     cashoutBtn?.addEventListener('click', () => {
-      // Flash warning effect then trigger forfeit
       gsap.to(cashoutBtn, {
-        backgroundColor: COLORS.warning + '33',
+        background: COLORS.danger + '33',
         duration: 0.1,
         yoyo: true,
         repeat: 1,
         onComplete: () => {
-          // Forfeit: end round without gaining points
-          // This will trigger round loss handling
           gameManager.doForfeitLevel();
         }
       });
@@ -953,8 +1295,8 @@ export function createCRTTerminalUI(container) {
     drawBtn?.addEventListener('click', () => {
       if (actions.drawOrb) {
         gsap.to(drawBtn, { 
-          scale: 0.92, 
-          duration: 0.08, 
+          scale: 0.93, 
+          duration: 0.1, 
           yoyo: true, 
           repeat: 1,
           ease: 'power2.out'
@@ -964,15 +1306,15 @@ export function createCRTTerminalUI(container) {
     });
     
     headerRight.textContent = `L${game.level} R${game.round}`;
-    footer.textContent = `ROCKS: ${game.moonRocks} | CHIPS: ${game.glitchChips || 0}`;
+    footer.textContent = `${game.moonRocks} MR | ${game.glitchChips || 0} CHIPS`;
     
     // Animate last orb reveal
     if (lastDrawnOrb) {
       const orbEl = mainArea.querySelector('.crt-last-orb span');
       if (orbEl) {
         gsap.fromTo(orbEl, 
-          { opacity: 0, scale: 1.5, y: -20 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'back.out(1.7)' }
+          { opacity: 0, scale: 1.3, y: -15 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: 'back.out(1.5)' }
         );
       }
     }
@@ -980,34 +1322,59 @@ export function createCRTTerminalUI(container) {
   
   function renderLevelComplete(snapshot) {
     const { game, level, actions } = snapshot;
+    const points = level?.points || game.points || 0;
+    const isMaxLevel = game.level >= 7;
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-text" style="color: ${COLORS.brightGreen};">
-        LEVEL COMPLETE
+      <div class="crt-level-complete-title">
+        ${isMaxLevel ? 'ROUND COMPLETE' : 'LEVEL COMPLETE'}
       </div>
+      
+      <div class="crt-level-points">${points} PTS</div>
       
       <div class="crt-stats">
         <div class="crt-stat">
-          <div class="crt-stat-label">POINTS</div>
-          <div class="crt-stat-value">${level?.points || game.points || 0}</div>
+          <div class="crt-stat-label">HEALTH LEFT</div>
+          <div class="crt-stat-value" style="color: ${COLORS.success}; text-shadow: 0 0 10px ${COLORS.success};">${level?.health || 0}</div>
         </div>
         <div class="crt-stat">
-          <div class="crt-stat-label">HEALTH</div>
-          <div class="crt-stat-value">${level?.health || 0}</div>
+          <div class="crt-stat-label">MULTIPLIER</div>
+          <div class="crt-stat-value" style="color: ${COLORS.warning}; text-shadow: 0 0 10px ${COLORS.warning};">${(level?.multiplier || 1).toFixed(1)}x</div>
         </div>
       </div>
       
-      <div class="crt-text" style="margin: 20px 0; text-align: center;">
-        <span class="crt-prompt">> </span>LEVEL ${game.level + 1}?<br>
-        <span style="font-size: 22px;">COST: ${game.nextLevelCost} ROCKS</span>
-      </div>
+      ${!isMaxLevel ? `
+        <div class="crt-decision-info">
+          <div class="crt-decision-row">
+            <span class="crt-label">CASH OUT</span>
+            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">+${points} ROCKS</span>
+          </div>
+          <div class="crt-decision-row">
+            <span class="crt-label">CONTINUE</span>
+            <span style="color: ${COLORS.currency}; text-shadow: 0 0 6px ${COLORS.currency};">+${points} CHIPS</span>
+          </div>
+          <div class="crt-decision-row">
+            <span class="crt-label">NEXT LVL COST</span>
+            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">${game.nextLevelCost} ROCKS</span>
+          </div>
+        </div>
+      ` : `
+        <div class="crt-decision-info">
+          <div class="crt-decision-row">
+            <span class="crt-label">TOTAL EARNED</span>
+            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">+${points} ROCKS</span>
+          </div>
+        </div>
+      `}
       
       <div class="crt-actions">
-        <button class="crt-btn crt-btn-blue" id="btn-continue" ${!actions.continueLevel ? 'disabled' : ''}>
-          CONTINUE
-        </button>
-        <button class="crt-btn" id="btn-cashout">
-          CASH OUT
+        ${!isMaxLevel ? `
+          <button class="crt-btn crt-btn-secondary" id="btn-continue" ${!actions.continueLevel ? 'disabled' : ''}>
+            CONTINUE TO L${game.level + 1}
+          </button>
+        ` : ''}
+        <button class="crt-btn crt-btn-success" id="btn-cashout">
+          ${isMaxLevel ? 'COLLECT REWARDS' : 'CASH OUT'}
         </button>
       </div>
     `;
@@ -1017,66 +1384,94 @@ export function createCRTTerminalUI(container) {
     
     continueBtn?.addEventListener('click', () => {
       if (actions.continueLevel) {
+        gsap.to(continueBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
         gameManager.doContinueToNextLevel();
       }
     });
     
     cashoutBtn?.addEventListener('click', () => {
+      gsap.to(cashoutBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
       gameManager.doCashOut();
     });
     
-    headerRight.textContent = `${game.moonRocks}`;
-    footer.textContent = 'CHOOSE ACTION';
+    headerRight.textContent = `${game.moonRocks} MR`;
+    footer.textContent = isMaxLevel ? 'MAXIMUM LEVEL REACHED' : 'CHOOSE YOUR PATH';
     
     // Victory animation
-    gsap.fromTo(mainArea.querySelector('.crt-title'),
-      { opacity: 0, y: -20 },
-      { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }
-    );
+    const titleEl = mainArea.querySelector('.crt-level-complete-title');
+    if (titleEl) {
+      gsap.fromTo(titleEl,
+        { opacity: 0, y: -15, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(1.5)' }
+      );
+    }
+    
+    const pointsEl = mainArea.querySelector('.crt-level-points');
+    if (pointsEl) {
+      gsap.fromTo(pointsEl,
+        { opacity: 0, scale: 0.8 },
+        { opacity: 1, scale: 1, duration: 0.5, delay: 0.15, ease: 'elastic.out(1, 0.5)' }
+      );
+    }
   }
   
   function renderShop(snapshot) {
     const { game, shop, actions } = snapshot;
     
-    const itemsHtml = (shop?.items || []).map(item => {
-      const color = TIER_COLORS[item.tier];
-      const orbAscii = ORB_ASCII[item.orb.type];
-      const orbColor = ORB_COLORS[item.orb.type];
-      const desc = getOrbDescription(item.orb);
-      const price = item.currentPrice || item.currentCost;
-      const disabled = !item.affordable ? 'disabled' : '';
+    // Group items by tier
+    const tierOrder = [ShopTier.COMMON, ShopTier.RARE, ShopTier.COSMIC];
+    const tierNames = {
+      [ShopTier.COMMON]: 'COMMON',
+      [ShopTier.RARE]: 'RARE',
+      [ShopTier.COSMIC]: 'COSMIC'
+    };
+    
+    let itemsHtml = '';
+    tierOrder.forEach(tier => {
+      const tierItems = (shop?.items || []).filter(item => item.tier === tier);
+      if (tierItems.length === 0) return;
       
-      return `
-        <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${color}66;">
-          <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 8px ${orbColor};">
-            ${orbAscii}
+      const tierColor = TIER_COLORS[tier];
+      itemsHtml += `<div class="crt-shop-tier-header" style="grid-column: 1 / -1; color: ${tierColor}; text-shadow: 0 0 6px ${tierColor}; font-size: ${FONT.sm}; letter-spacing: 2px; padding: ${SPACE.sm} 0; border-bottom: 1px solid ${tierColor}44; margin-top: ${SPACE.sm};">${tierNames[tier]}</div>`;
+      
+      tierItems.forEach(item => {
+        const orbAscii = ORB_ASCII[item.orb.type];
+        const orbColor = ORB_COLORS[item.orb.type];
+        const desc = getOrbDescription(item.orb);
+        const price = item.currentPrice || item.currentCost;
+        const disabled = !item.affordable ? 'disabled' : '';
+        
+        itemsHtml += `
+          <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${tierColor}44;">
+            <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 8px ${orbColor};">
+              ${orbAscii}
+            </div>
+            <div class="crt-shop-item-desc" style="color: ${orbColor};">
+              ${desc}
+            </div>
+            <div class="crt-shop-item-price">${price} CHIPS</div>
           </div>
-          <div style="color: ${color}; text-shadow: 0 0 5px ${color}; font-size: 16px;">
-            ${desc}
-          </div>
-          <div class="crt-shop-item-price">${price} $</div>
-        </div>
-      `;
-    }).join('');
+        `;
+      });
+    });
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-text" style="font-size: 32px;">
-        SHOP
-      </div>
+      <div class="crt-title crt-text">ORB SHOP</div>
       
-      <div class="crt-text" style="text-align: center; margin-bottom: 16px; font-size: 26px;">
-        <span style="color: ${COLORS.magenta}; text-shadow: 0 0 8px ${COLORS.magenta};">
-          CHIPS: ${shop?.glitchChips || 0}
-        </span>
+      <div style="text-align: center; margin-bottom: ${SPACE.md};">
+        <span class="crt-label">AVAILABLE CHIPS</span>
+        <div style="font-size: ${FONT.xl}; color: ${COLORS.currency}; text-shadow: 0 0 12px ${COLORS.currency}; margin-top: ${SPACE.xs};">
+          ${shop?.glitchChips || 0}
+        </div>
       </div>
       
       <div class="crt-shop-grid">
         ${itemsHtml}
       </div>
       
-      <div class="crt-actions" style="margin-top: 16px;">
-        <button class="crt-btn" id="btn-exit-shop">
-          EXIT SHOP
+      <div class="crt-actions">
+        <button class="crt-btn crt-btn-primary" id="btn-exit-shop">
+          START LEVEL ${game.level}
         </button>
       </div>
     `;
@@ -1088,8 +1483,8 @@ export function createCRTTerminalUI(container) {
         const result = gameManager.doPurchaseItem(itemId);
         if (result.success) {
           gsap.fromTo(el, 
-            { backgroundColor: COLORS.terminalGreen + '44' },
-            { backgroundColor: 'transparent', duration: 0.3 }
+            { backgroundColor: COLORS.primary + '33', scale: 0.95 },
+            { backgroundColor: 'transparent', scale: 1, duration: 0.25, ease: 'power2.out' }
           );
         }
       });
@@ -1097,53 +1492,85 @@ export function createCRTTerminalUI(container) {
     
     const exitBtn = mainArea.querySelector('#btn-exit-shop');
     exitBtn?.addEventListener('click', () => {
+      gsap.to(exitBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
       gameManager.doExitShop();
     });
     
     headerRight.textContent = `L${game.level} R${game.round}`;
-    footer.textContent = `ROCKS: ${game.moonRocks} | BUY ORBS`;
+    footer.textContent = `${game.moonRocks} MR | BUY ORBS FOR YOUR BAG`;
   }
   
   function renderGameOver(snapshot) {
     const { game, finalScore } = snapshot;
+    const finalRocks = finalScore?.finalMoonRocks || game.moonRocks;
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-text" style="color: ${COLORS.warning};">
-        GAME OVER
-      </div>
-      
-      <div class="crt-boot-text" style="text-align: center; margin: 24px 0; font-size: 24px;">
-> FINAL REPORT
-==================
-MOON ROCKS: ${finalScore?.finalMoonRocks || game.moonRocks}
-BEST ROUND: ${finalScore?.bestRoundNet || 0}
-BEST LEVEL: ${finalScore?.bestLevelPoints || 0}
-ROUNDS: ${finalScore?.roundsCompleted || 0}/5
-==================
-      </div>
-      
-      <div class="crt-actions">
-        <button class="crt-btn crt-btn-blue" id="btn-newgame">
-          NEW GAME
-        </button>
+      <div class="crt-game-over">
+        <div class="crt-game-over-title">SYSTEM TERMINATED</div>
+        
+        <div style="margin-bottom: ${SPACE.md};">
+          <span class="crt-label">FINAL MOON ROCKS</span>
+          <div class="crt-final-score">${finalRocks}</div>
+        </div>
+        
+        <div class="crt-final-stats">
+          <div class="crt-final-stat-row">
+            <span class="crt-final-stat-label">ROUNDS COMPLETED</span>
+            <span class="crt-final-stat-value">${finalScore?.roundsCompleted || 0} / 5</span>
+          </div>
+          <div class="crt-final-stat-row">
+            <span class="crt-final-stat-label">BEST ROUND NET</span>
+            <span class="crt-final-stat-value">${finalScore?.bestRoundNet || 0}</span>
+          </div>
+          <div class="crt-final-stat-row">
+            <span class="crt-final-stat-label">BEST LEVEL SCORE</span>
+            <span class="crt-final-stat-value">${finalScore?.bestLevelPoints || 0}</span>
+          </div>
+        </div>
+        
+        <div class="crt-actions">
+          <button class="crt-btn crt-btn-primary" id="btn-newgame">
+            REBOOT SYSTEM
+          </button>
+        </div>
       </div>
     `;
     
     const newGameBtn = mainArea.querySelector('#btn-newgame');
     newGameBtn?.addEventListener('click', () => {
+      gsap.to(newGameBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
       booted = false;
       gameManager.doNewGame();
       showBootSequence();
     });
     
-    headerRight.textContent = 'END';
-    footer.textContent = 'TAP NEW GAME TO RETRY';
+    headerRight.textContent = 'OFFLINE';
+    footer.textContent = 'REBOOT TO CONTINUE';
     
-    // Game over animation
-    gsap.fromTo(mainArea.querySelector('.crt-title'),
-      { opacity: 0 },
-      { opacity: 1, duration: 0.5, repeat: 2, yoyo: true, ease: 'steps(1)' }
-    );
+    // Game over animations
+    const titleEl = mainArea.querySelector('.crt-game-over-title');
+    if (titleEl) {
+      gsap.fromTo(titleEl,
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
+      );
+    }
+    
+    const scoreEl = mainArea.querySelector('.crt-final-score');
+    if (scoreEl) {
+      gsap.fromTo(scoreEl,
+        { scale: 0.8, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.5, delay: 0.2, ease: 'back.out(1.5)' }
+      );
+    }
+    
+    const statsEl = mainArea.querySelector('.crt-final-stats');
+    if (statsEl) {
+      gsap.fromTo(statsEl,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, delay: 0.4, ease: 'power2.out' }
+      );
+    }
   }
   
   function render(snapshot) {
