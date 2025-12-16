@@ -1,48 +1,53 @@
 // CRT Terminal Frontend for Glitch Bomb
-// Old school CRT monitor aesthetic with green/blue phosphor glow
+// Old school CRT monitor aesthetic with heavy glitch effects, phosphor glow, noise, and terminal vibes
 
 import gsap from 'gsap';
 import { gameManager, Phase, OrbType, OutcomeStatus, MILESTONES, MAX_HEALTH, SHOP_ITEMS, ShopTier } from '../gameStateManager.js';
 
-// CRT Color Palette - Consistent naming and usage
+// CRT Color Palette - Authentic terminal colors
 const COLORS = {
-  // Primary colors
-  primary: '#00ffaa',      // Main terminal green - used for primary actions & text
-  secondary: '#0088ff',    // Blue phosphor - used for labels and secondary info
-  accent: '#00ffff',       // Cyan - used for points and highlights
+  // Primary phosphor colors
+  primary: '#00ff88',      // Main terminal green (P1 phosphor)
+  secondary: '#00aaff',    // Blue phosphor accent
+  accent: '#00ffcc',       // Cyan highlight
   
   // Status colors
-  success: '#00ff66',      // Bright green - health and wins
-  warning: '#ffaa00',      // Amber - multipliers and warnings
-  danger: '#ff3344',       // Red - bombs and errors
+  success: '#00ff44',      // Bright success green
+  warning: '#ffaa00',      // Amber warning
+  danger: '#ff2244',       // Red alert
   
   // Special colors
   currency: '#ff44ff',     // Magenta - glitch chips
-  moonrock: '#aaccff',     // Light blue-white - moon rocks
+  moonrock: '#aaddff',     // Silver-blue - moon rocks
   
-  // Background
-  bgDark: '#001108',       // Darkest background
-  bgMid: '#001a0d',        // Mid background
-  bgLight: '#0a2a1a',      // Lighter accent background
+  // Background/dark tones
+  bgDark: '#000a04',       // Near black with green tint
+  bgMid: '#001a0a',        // Dark green
+  bgLight: '#002a12',      // Slightly lighter
   
-  // Text
-  textPrimary: '#00ffaa',
-  textMuted: '#00aa7788',
+  // Text variations
+  textPrimary: '#00ff88',
+  textMuted: '#00884466',
+  textDim: '#004422',
+  
+  // Glitch colors for chromatic aberration
+  glitchRed: '#ff0044',
+  glitchCyan: '#00ffff',
 };
 
-// ASCII representations for orbs - cleaner, more distinct symbols
+// ASCII art representations for orbs - more terminal style
 const ORB_ASCII = {
-  [OrbType.POINT]: '[ P ]',
-  [OrbType.BOMB]: '[ ! ]',
-  [OrbType.HEALTH]: '[ + ]',
-  [OrbType.MULTIPLIER]: '[ x ]',
-  [OrbType.POINTS_PER_ANYORB]: '[ # ]',
-  [OrbType.POINTS_PER_BOMBPULLED]: '[ @ ]',
-  [OrbType.GLITCH_CHIPS]: '[ $ ]',
-  [OrbType.MOONROCKS]: '[ M ]',
+  [OrbType.POINT]: '[PTS]',
+  [OrbType.BOMB]: '[!!!]',
+  [OrbType.HEALTH]: '[+HP]',
+  [OrbType.MULTIPLIER]: '[MUL]',
+  [OrbType.POINTS_PER_ANYORB]: '[P/O]',
+  [OrbType.POINTS_PER_BOMBPULLED]: '[P/B]',
+  [OrbType.GLITCH_CHIPS]: '[GC$]',
+  [OrbType.MOONROCKS]: '[MRK]',
 };
 
-// Orb colors - using consistent color palette
+// Orb colors
 const ORB_COLORS = {
   [OrbType.POINT]: COLORS.accent,
   [OrbType.BOMB]: COLORS.danger,
@@ -54,24 +59,24 @@ const ORB_COLORS = {
   [OrbType.MOONROCKS]: COLORS.moonrock,
 };
 
-// Tier colors - clear visual hierarchy
+// Tier colors
 const TIER_COLORS = {
   [ShopTier.COMMON]: COLORS.primary,
   [ShopTier.RARE]: COLORS.secondary,
   [ShopTier.COSMIC]: COLORS.currency,
 };
 
-// Typography scale - consistent sizing
+// Typography - monospace terminal style
 const FONT = {
-  xs: '12px',
-  sm: '14px',
-  md: '18px',
-  lg: '24px',
-  xl: '32px',
-  xxl: '42px',
+  xs: '11px',
+  sm: '13px',
+  md: '16px',
+  lg: '22px',
+  xl: '28px',
+  xxl: '36px',
 };
 
-// Spacing scale
+// Spacing
 const SPACE = {
   xs: '4px',
   sm: '8px',
@@ -83,16 +88,24 @@ const SPACE = {
 export function createCRTTerminalUI(container) {
   let unsubscribe = null;
   let flickerTimeline = null;
-  let scanLineTimeline = null;
+  let glitchTimeline = null;
+  let noiseInterval = null;
   
-  // Create styles - Mobile-first design with large touch targets
+  // Create styles
   const styleEl = document.createElement('style');
   styleEl.textContent = `
-    @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+    
+    /* ===== ROOT VARIABLES FOR GLITCH EFFECTS ===== */
+    :root {
+      --glitch-offset: 0px;
+      --glitch-color-1: ${COLORS.glitchRed};
+      --glitch-color-2: ${COLORS.glitchCyan};
+    }
     
     /* ===== BASE CONTAINER ===== */
     .crt-container {
-      font-family: 'VT323', 'Courier New', monospace;
+      font-family: 'VT323', 'Share Tech Mono', 'Courier New', monospace;
       width: 100%;
       height: 100vh;
       height: 100dvh;
@@ -113,19 +126,24 @@ export function createCRTTerminalUI(container) {
       position: relative;
       margin: ${SPACE.xs};
       padding: ${SPACE.md};
-      background: linear-gradient(160deg, ${COLORS.bgMid} 0%, ${COLORS.bgDark} 50%, ${COLORS.bgLight}22 100%);
-      border: 2px solid ${COLORS.primary}44;
-      border-radius: 8px;
+      background: 
+        radial-gradient(ellipse at center, ${COLORS.bgMid} 0%, ${COLORS.bgDark} 80%),
+        linear-gradient(180deg, ${COLORS.bgLight}22 0%, transparent 50%);
+      border: 3px solid ${COLORS.primary}33;
+      border-radius: 12px;
       box-shadow: 
-        inset 0 0 60px ${COLORS.primary}08,
-        inset 0 2px 0 ${COLORS.primary}11,
-        0 0 30px ${COLORS.primary}22;
+        inset 0 0 100px ${COLORS.primary}08,
+        inset 0 0 30px ${COLORS.primary}05,
+        0 0 40px ${COLORS.primary}15,
+        0 0 2px ${COLORS.primary}44;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
     
-    /* ===== CRT EFFECTS ===== */
+    /* ===== ENHANCED CRT EFFECTS ===== */
+    
+    /* Scanlines - more visible and authentic */
     .crt-scanlines {
       position: absolute;
       top: 0;
@@ -135,14 +153,46 @@ export function createCRTTerminalUI(container) {
       background: repeating-linear-gradient(
         0deg,
         transparent 0px,
-        transparent 2px,
-        rgba(0, 0, 0, 0.15) 2px,
-        rgba(0, 0, 0, 0.15) 4px
+        transparent 1px,
+        rgba(0, 0, 0, 0.3) 1px,
+        rgba(0, 0, 0, 0.3) 2px
       );
       pointer-events: none;
       z-index: 100;
+      animation: scanlineMove 8s linear infinite;
     }
     
+    @keyframes scanlineMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 100px; }
+    }
+    
+    /* Horizontal scan bar that moves down screen */
+    .crt-scanbar {
+      position: absolute;
+      top: -10%;
+      left: 0;
+      right: 0;
+      height: 8%;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        ${COLORS.primary}08 30%,
+        ${COLORS.primary}12 50%,
+        ${COLORS.primary}08 70%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 99;
+      animation: scanbarMove 4s linear infinite;
+    }
+    
+    @keyframes scanbarMove {
+      0% { top: -10%; }
+      100% { top: 110%; }
+    }
+    
+    /* Flicker overlay */
     .crt-flicker {
       position: absolute;
       top: 0;
@@ -151,18 +201,150 @@ export function createCRTTerminalUI(container) {
       bottom: 0;
       background: ${COLORS.primary}03;
       pointer-events: none;
-      z-index: 99;
+      z-index: 98;
     }
     
+    /* Screen curvature vignette */
     .crt-curvature {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
+      background: radial-gradient(
+        ellipse 120% 120% at center,
+        transparent 50%,
+        ${COLORS.bgDark}88 75%,
+        ${COLORS.bgDark} 100%
+      );
       pointer-events: none;
-      z-index: 98;
+      z-index: 97;
+    }
+    
+    /* Static noise overlay */
+    .crt-noise {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 96;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    
+    /* Chromatic aberration/glitch layer */
+    .crt-glitch {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 95;
+      opacity: 0;
+    }
+    
+    /* RGB split effect on text */
+    .glitch-text {
+      position: relative;
+    }
+    
+    .glitch-text::before,
+    .glitch-text::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+    
+    .glitch-text::before {
+      color: ${COLORS.glitchRed};
+      animation: glitchText 3s infinite;
+    }
+    
+    .glitch-text::after {
+      color: ${COLORS.glitchCyan};
+      animation: glitchText 3s infinite reverse;
+    }
+    
+    @keyframes glitchText {
+      0%, 95%, 100% { 
+        opacity: 0;
+        transform: translate(0, 0);
+      }
+      96% {
+        opacity: 0.6;
+        transform: translate(-2px, 0);
+      }
+      97% {
+        opacity: 0.4;
+        transform: translate(2px, 0);
+      }
+      98% {
+        opacity: 0.6;
+        transform: translate(-1px, 1px);
+      }
+      99% {
+        opacity: 0;
+        transform: translate(1px, -1px);
+      }
+    }
+    
+    /* Heavy glitch animation for important events */
+    @keyframes heavyGlitch {
+      0%, 100% { 
+        transform: translate(0) skewX(0deg);
+        filter: none;
+      }
+      10% {
+        transform: translate(-3px, 1px) skewX(-2deg);
+        filter: hue-rotate(90deg);
+      }
+      20% {
+        transform: translate(3px, -1px) skewX(2deg);
+        filter: hue-rotate(-90deg);
+      }
+      30% {
+        transform: translate(-1px) skewX(0deg);
+        filter: none;
+      }
+      40% {
+        transform: translate(1px, 2px) skewX(1deg);
+        filter: saturate(2);
+      }
+      50% {
+        transform: translate(0);
+        filter: none;
+      }
+    }
+    
+    .heavy-glitch {
+      animation: heavyGlitch 0.3s ease-out;
+    }
+    
+    /* Interference line that occasionally appears */
+    .crt-interference {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        ${COLORS.primary}44 20%,
+        ${COLORS.primary}88 50%,
+        ${COLORS.primary}44 80%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 101;
+      opacity: 0;
+      transform: translateY(-100%);
     }
     
     /* ===== HEADER ===== */
@@ -171,22 +353,37 @@ export function createCRTTerminalUI(container) {
       justify-content: space-between;
       align-items: center;
       padding: ${SPACE.sm} ${SPACE.md};
-      border-bottom: 1px solid ${COLORS.primary}33;
-      background: linear-gradient(180deg, ${COLORS.bgLight}44 0%, transparent 100%);
+      border-bottom: 2px solid ${COLORS.primary}44;
+      background: linear-gradient(180deg, ${COLORS.bgLight}66 0%, transparent 100%);
       color: ${COLORS.primary};
       font-size: ${FONT.md};
-      text-shadow: 0 0 8px ${COLORS.primary};
+      text-shadow: 
+        0 0 10px ${COLORS.primary},
+        0 0 20px ${COLORS.primary}66;
       flex-shrink: 0;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
+      position: relative;
+    }
+    
+    .crt-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, ${COLORS.primary}66, transparent);
     }
     
     .crt-header .header-left {
       font-weight: bold;
+      font-size: ${FONT.lg};
     }
     
     .crt-header .header-right {
       color: ${COLORS.moonrock};
-      text-shadow: 0 0 8px ${COLORS.moonrock};
+      text-shadow: 0 0 10px ${COLORS.moonrock};
+      font-size: ${FONT.md};
     }
     
     /* ===== CONTENT AREA ===== */
@@ -213,7 +410,9 @@ export function createCRTTerminalUI(container) {
     /* ===== TYPOGRAPHY ===== */
     .crt-text {
       color: ${COLORS.textPrimary};
-      text-shadow: 0 0 6px ${COLORS.primary}, 0 0 12px ${COLORS.primary}44;
+      text-shadow: 
+        0 0 8px ${COLORS.primary},
+        0 0 16px ${COLORS.primary}44;
       font-size: ${FONT.lg};
       line-height: 1.4;
     }
@@ -224,40 +423,47 @@ export function createCRTTerminalUI(container) {
     
     .crt-prompt {
       color: ${COLORS.secondary};
-      text-shadow: 0 0 6px ${COLORS.secondary};
+      text-shadow: 0 0 8px ${COLORS.secondary};
+    }
+    
+    .crt-prompt::before {
+      content: '> ';
+      color: ${COLORS.primary};
     }
     
     .crt-label {
       font-size: ${FONT.sm};
       color: ${COLORS.secondary};
-      text-shadow: 0 0 4px ${COLORS.secondary};
+      text-shadow: 0 0 6px ${COLORS.secondary};
       text-transform: uppercase;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
     }
     
     .crt-value {
       font-size: ${FONT.xl};
       color: ${COLORS.primary};
-      text-shadow: 0 0 10px ${COLORS.primary};
+      text-shadow: 
+        0 0 15px ${COLORS.primary},
+        0 0 30px ${COLORS.primary}44;
     }
     
-    /* ===== BUTTONS ===== */
+    /* ===== BUTTONS - FIXED SIZE ON PRESS ===== */
     .crt-btn {
       font-family: 'VT323', 'Courier New', monospace;
-      background: linear-gradient(180deg, ${COLORS.bgLight}66 0%, ${COLORS.bgDark} 100%);
+      background: linear-gradient(180deg, ${COLORS.bgLight}88 0%, ${COLORS.bgDark} 100%);
       border: 2px solid ${COLORS.primary};
-      border-radius: 4px;
+      border-radius: 2px;
       color: ${COLORS.primary};
       padding: ${SPACE.lg} ${SPACE.xl};
       font-size: ${FONT.lg};
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       cursor: pointer;
-      text-shadow: 0 0 6px ${COLORS.primary};
+      text-shadow: 0 0 8px ${COLORS.primary};
       box-shadow: 
-        0 0 12px ${COLORS.primary}44,
+        0 0 15px ${COLORS.primary}33,
         inset 0 1px 0 ${COLORS.primary}22,
-        inset 0 0 20px ${COLORS.primary}11;
-      transition: all 0.15s ease;
+        inset 0 0 30px ${COLORS.primary}08;
+      transition: box-shadow 0.1s ease, background 0.1s ease, border-color 0.1s ease;
       margin: ${SPACE.sm};
       min-height: 56px;
       min-width: 180px;
@@ -265,6 +471,7 @@ export function createCRTTerminalUI(container) {
       -webkit-tap-highlight-color: transparent;
       position: relative;
       overflow: hidden;
+      text-transform: uppercase;
     }
     
     .crt-btn::before {
@@ -274,7 +481,7 @@ export function createCRTTerminalUI(container) {
       left: -100%;
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, ${COLORS.primary}22, transparent);
+      background: linear-gradient(90deg, transparent, ${COLORS.primary}15, transparent);
       transition: left 0.4s ease;
     }
     
@@ -283,18 +490,20 @@ export function createCRTTerminalUI(container) {
       left: 100%;
     }
     
+    /* FIXED: No transform/scale on active - only visual feedback */
     .crt-btn:active {
       background: ${COLORS.primary}22;
       box-shadow: 
-        0 0 20px ${COLORS.primary}66,
-        inset 0 0 30px ${COLORS.primary}33;
-      transform: scale(0.97);
+        0 0 25px ${COLORS.primary}55,
+        inset 0 0 40px ${COLORS.primary}22;
+      border-color: ${COLORS.primary};
     }
     
     .crt-btn:disabled {
-      opacity: 0.35;
+      opacity: 0.3;
       cursor: not-allowed;
       box-shadow: none;
+      border-color: ${COLORS.primary}44;
     }
     
     .crt-btn:disabled::before {
@@ -304,50 +513,58 @@ export function createCRTTerminalUI(container) {
     .crt-btn-primary {
       border-color: ${COLORS.accent};
       color: ${COLORS.accent};
-      text-shadow: 0 0 8px ${COLORS.accent};
+      text-shadow: 0 0 10px ${COLORS.accent};
       box-shadow: 
-        0 0 15px ${COLORS.accent}44,
-        inset 0 0 25px ${COLORS.accent}11;
+        0 0 20px ${COLORS.accent}33,
+        inset 0 0 30px ${COLORS.accent}08;
     }
     
     .crt-btn-primary:active {
       background: ${COLORS.accent}22;
-      box-shadow: 0 0 25px ${COLORS.accent}66;
+      box-shadow: 
+        0 0 30px ${COLORS.accent}55,
+        inset 0 0 40px ${COLORS.accent}22;
     }
     
     .crt-btn-success {
       border-color: ${COLORS.success};
       color: ${COLORS.success};
-      text-shadow: 0 0 8px ${COLORS.success};
+      text-shadow: 0 0 10px ${COLORS.success};
       box-shadow: 
-        0 0 15px ${COLORS.success}44,
-        inset 0 0 25px ${COLORS.success}11;
+        0 0 20px ${COLORS.success}33,
+        inset 0 0 30px ${COLORS.success}08;
     }
     
     .crt-btn-success:active {
       background: ${COLORS.success}22;
+      box-shadow: 
+        0 0 30px ${COLORS.success}55,
+        inset 0 0 40px ${COLORS.success}22;
     }
     
     .crt-btn-danger {
       border-color: ${COLORS.danger};
       color: ${COLORS.danger};
-      text-shadow: 0 0 8px ${COLORS.danger};
+      text-shadow: 0 0 10px ${COLORS.danger};
       box-shadow: 
-        0 0 15px ${COLORS.danger}44,
-        inset 0 0 25px ${COLORS.danger}11;
+        0 0 20px ${COLORS.danger}33,
+        inset 0 0 30px ${COLORS.danger}08;
     }
     
     .crt-btn-danger:active {
       background: ${COLORS.danger}22;
+      box-shadow: 
+        0 0 30px ${COLORS.danger}55,
+        inset 0 0 40px ${COLORS.danger}22;
     }
     
     .crt-btn-secondary {
       border-color: ${COLORS.secondary};
       color: ${COLORS.secondary};
-      text-shadow: 0 0 8px ${COLORS.secondary};
+      text-shadow: 0 0 10px ${COLORS.secondary};
       box-shadow: 
-        0 0 15px ${COLORS.secondary}44,
-        inset 0 0 25px ${COLORS.secondary}11;
+        0 0 20px ${COLORS.secondary}33,
+        inset 0 0 30px ${COLORS.secondary}08;
     }
     
     /* ===== STAT PANELS ===== */
@@ -363,9 +580,9 @@ export function createCRTTerminalUI(container) {
     .crt-stat {
       text-align: center;
       padding: ${SPACE.md};
-      background: ${COLORS.bgDark}88;
-      border: 1px solid ${COLORS.primary}22;
-      border-radius: 4px;
+      background: ${COLORS.bgDark}cc;
+      border: 1px solid ${COLORS.primary}33;
+      border-radius: 2px;
       position: relative;
     }
     
@@ -376,37 +593,39 @@ export function createCRTTerminalUI(container) {
       left: 0;
       right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent, ${COLORS.primary}44, transparent);
+      background: linear-gradient(90deg, transparent, ${COLORS.primary}66, transparent);
     }
     
     .crt-stat-label {
       font-size: ${FONT.sm};
       color: ${COLORS.secondary};
-      text-shadow: 0 0 4px ${COLORS.secondary};
+      text-shadow: 0 0 6px ${COLORS.secondary};
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
       margin-bottom: ${SPACE.xs};
     }
     
     .crt-stat-value {
       font-size: ${FONT.xl};
       color: ${COLORS.primary};
-      text-shadow: 0 0 10px ${COLORS.primary};
+      text-shadow: 0 0 12px ${COLORS.primary};
     }
     
-    /* ===== HEALTH DISPLAY ===== */
+    /* ===== HEALTH DISPLAY - Terminal style ===== */
     .crt-health {
       display: flex;
       justify-content: center;
       gap: ${SPACE.sm};
       font-size: ${FONT.lg};
       flex-wrap: wrap;
+      font-family: 'VT323', monospace;
     }
     
     .crt-heart {
       color: ${COLORS.success};
-      text-shadow: 0 0 10px ${COLORS.success};
-      transition: all 0.2s ease;
+      text-shadow: 0 0 12px ${COLORS.success};
+      transition: all 0.15s ease;
+      letter-spacing: 0;
     }
     
     .crt-heart-empty {
@@ -418,19 +637,35 @@ export function createCRTTerminalUI(container) {
     .crt-progress {
       width: 100%;
       max-width: 100%;
-      height: 24px;
+      height: 20px;
       background: ${COLORS.bgDark};
-      border: 1px solid ${COLORS.primary}44;
-      border-radius: 2px;
+      border: 1px solid ${COLORS.primary}55;
+      border-radius: 0;
       position: relative;
       margin: ${SPACE.md} 0;
       overflow: hidden;
     }
     
+    .crt-progress::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: ${COLORS.primary}44;
+    }
+    
     .crt-progress-bar {
       height: 100%;
-      background: linear-gradient(90deg, ${COLORS.primary}cc, ${COLORS.accent});
-      box-shadow: 0 0 12px ${COLORS.primary}88;
+      background: repeating-linear-gradient(
+        90deg,
+        ${COLORS.primary}cc 0px,
+        ${COLORS.primary}cc 8px,
+        ${COLORS.primary}88 8px,
+        ${COLORS.primary}88 10px
+      );
+      box-shadow: 0 0 15px ${COLORS.primary}66;
       transition: width 0.3s ease;
       position: relative;
     }
@@ -440,10 +675,10 @@ export function createCRTTerminalUI(container) {
       position: absolute;
       top: 0;
       right: 0;
-      width: 4px;
+      width: 3px;
       height: 100%;
       background: ${COLORS.accent};
-      box-shadow: 0 0 8px ${COLORS.accent};
+      box-shadow: 0 0 10px ${COLORS.accent};
     }
     
     .crt-progress-text {
@@ -455,7 +690,8 @@ export function createCRTTerminalUI(container) {
       color: ${COLORS.bgDark};
       mix-blend-mode: difference;
       font-weight: bold;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
+      text-shadow: none;
     }
     
     /* ===== ORB DISPLAY ===== */
@@ -468,7 +704,7 @@ export function createCRTTerminalUI(container) {
       justify-content: center;
     }
     
-    /* ===== SHOP ===== */
+    /* ===== SHOP - FIXED SIZE ON PRESS ===== */
     .crt-shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -481,40 +717,59 @@ export function createCRTTerminalUI(container) {
     }
     
     .crt-shop-item {
-      background: ${COLORS.bgDark}88;
-      border: 1px solid ${COLORS.primary}33;
-      border-radius: 4px;
+      background: ${COLORS.bgDark}cc;
+      border: 1px solid ${COLORS.primary}44;
+      border-radius: 2px;
       padding: ${SPACE.md} ${SPACE.sm};
       text-align: center;
       cursor: pointer;
       touch-action: manipulation;
-      min-height: 90px;
+      min-height: 100px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       -webkit-tap-highlight-color: transparent;
-      transition: all 0.15s ease;
+      transition: box-shadow 0.1s ease, background 0.1s ease, border-color 0.1s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .crt-shop-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, currentColor, transparent);
+      opacity: 0.3;
     }
     
     .crt-shop-item:hover:not(.disabled) {
-      border-color: ${COLORS.primary}88;
+      border-color: ${COLORS.primary};
       background: ${COLORS.primary}11;
+      box-shadow: 0 0 15px ${COLORS.primary}22;
     }
     
+    /* FIXED: No transform/scale on active */
     .crt-shop-item:active:not(.disabled) {
       background: ${COLORS.primary}22;
-      transform: scale(0.98);
+      box-shadow: 
+        0 0 20px ${COLORS.primary}44,
+        inset 0 0 20px ${COLORS.primary}11;
+      border-color: ${COLORS.primary};
     }
     
     .crt-shop-item.disabled {
-      opacity: 0.35;
+      opacity: 0.3;
       cursor: not-allowed;
     }
     
     .crt-shop-item-orb {
       font-size: ${FONT.lg};
       margin-bottom: ${SPACE.xs};
+      letter-spacing: 1px;
     }
     
     .crt-shop-item-desc {
@@ -525,10 +780,21 @@ export function createCRTTerminalUI(container) {
     .crt-shop-item-price {
       font-size: ${FONT.md};
       color: ${COLORS.currency};
-      text-shadow: 0 0 6px ${COLORS.currency};
+      text-shadow: 0 0 8px ${COLORS.currency};
       padding: ${SPACE.xs} ${SPACE.sm};
       background: ${COLORS.currency}11;
+      border: 1px solid ${COLORS.currency}33;
       border-radius: 2px;
+    }
+    
+    /* Shop tier headers */
+    .crt-shop-tier-header {
+      font-size: ${FONT.sm};
+      letter-spacing: 3px;
+      padding: ${SPACE.sm} 0;
+      border-bottom: 1px dashed;
+      margin-top: ${SPACE.md};
+      text-transform: uppercase;
     }
     
     /* ===== TITLES ===== */
@@ -536,12 +802,13 @@ export function createCRTTerminalUI(container) {
       font-size: ${FONT.xl};
       margin-bottom: ${SPACE.md};
       text-align: center;
-      letter-spacing: 4px;
+      letter-spacing: 6px;
       text-transform: uppercase;
     }
     
     .crt-title-lg {
       font-size: ${FONT.xxl};
+      letter-spacing: 8px;
     }
     
     .crt-subtitle {
@@ -549,8 +816,8 @@ export function createCRTTerminalUI(container) {
       margin-bottom: ${SPACE.lg};
       text-align: center;
       color: ${COLORS.secondary};
-      text-shadow: 0 0 6px ${COLORS.secondary};
-      letter-spacing: 1px;
+      text-shadow: 0 0 8px ${COLORS.secondary};
+      letter-spacing: 2px;
     }
     
     /* ===== ACTIONS ===== */
@@ -575,51 +842,55 @@ export function createCRTTerminalUI(container) {
     .crt-boot-text {
       font-size: ${FONT.md};
       color: ${COLORS.primary};
-      text-shadow: 0 0 6px ${COLORS.primary};
+      text-shadow: 0 0 8px ${COLORS.primary};
       white-space: pre-wrap;
       text-align: left;
       width: 100%;
       max-width: 100%;
       padding: 0 ${SPACE.md};
-      line-height: 1.6;
+      line-height: 1.8;
     }
     
     .crt-cursor {
-      animation: blink 0.7s infinite;
+      animation: blink 0.6s infinite;
+      color: ${COLORS.accent};
     }
     
     @keyframes blink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
     
     /* ===== ALERTS ===== */
     .crt-warning {
       color: ${COLORS.danger};
-      text-shadow: 0 0 12px ${COLORS.danger};
-      animation: warningPulse 0.5s infinite;
+      text-shadow: 
+        0 0 15px ${COLORS.danger},
+        0 0 30px ${COLORS.danger}66;
+      animation: warningPulse 0.4s infinite, heavyGlitch 0.4s ease-out;
     }
     
     @keyframes warningPulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
+      50% { opacity: 0.7; }
     }
     
     /* ===== FOOTER ===== */
     .crt-footer {
       padding: ${SPACE.sm} ${SPACE.md};
-      border-top: 1px solid ${COLORS.primary}22;
+      border-top: 1px solid ${COLORS.primary}33;
       font-size: ${FONT.sm};
       color: ${COLORS.textMuted};
       text-align: center;
       flex-shrink: 0;
-      letter-spacing: 1px;
-      background: linear-gradient(0deg, ${COLORS.bgLight}22 0%, transparent 100%);
+      letter-spacing: 2px;
+      background: linear-gradient(0deg, ${COLORS.bgLight}33 0%, transparent 100%);
     }
     
     .crt-skip-hint {
       font-size: ${FONT.md};
       color: ${COLORS.textMuted};
+      animation: blink 1.5s infinite;
     }
     
     /* ===== LEVEL ACTIVE LAYOUT ===== */
@@ -632,28 +903,33 @@ export function createCRTTerminalUI(container) {
       margin-bottom: ${SPACE.md};
     }
     
+    /* Top button - NO SIZE CHANGE on press */
     .crt-top-btn {
       font-family: 'VT323', 'Courier New', monospace;
-      background: ${COLORS.bgDark}cc;
+      background: ${COLORS.bgDark}ee;
       border: 1px solid ${COLORS.danger}66;
-      border-radius: 4px;
+      border-radius: 2px;
       color: ${COLORS.danger};
       padding: ${SPACE.sm} ${SPACE.md};
       font-size: ${FONT.sm};
       cursor: pointer;
-      text-shadow: 0 0 6px ${COLORS.danger};
+      text-shadow: 0 0 8px ${COLORS.danger};
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 65px;
-      letter-spacing: 1px;
-      transition: all 0.15s ease;
+      min-width: 70px;
+      letter-spacing: 2px;
+      transition: box-shadow 0.1s ease, background 0.1s ease;
+      text-transform: uppercase;
     }
     
     .crt-top-btn:active {
       background: ${COLORS.danger}22;
+      box-shadow: 
+        0 0 15px ${COLORS.danger}44,
+        inset 0 0 15px ${COLORS.danger}11;
       border-color: ${COLORS.danger};
     }
     
@@ -663,10 +939,10 @@ export function createCRTTerminalUI(container) {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 1px solid ${COLORS.accent}44;
-      border-radius: 4px;
+      border: 1px solid ${COLORS.accent}55;
+      border-radius: 2px;
       padding: ${SPACE.sm} ${SPACE.md};
-      background: ${COLORS.bgDark}88;
+      background: ${COLORS.bgDark}cc;
       position: relative;
     }
     
@@ -683,15 +959,17 @@ export function createCRTTerminalUI(container) {
     .crt-score-main {
       font-size: ${FONT.xxl};
       color: ${COLORS.accent};
-      text-shadow: 0 0 15px ${COLORS.accent};
+      text-shadow: 
+        0 0 20px ${COLORS.accent},
+        0 0 40px ${COLORS.accent}44;
       line-height: 1;
     }
     
     .crt-score-goal {
       font-size: ${FONT.sm};
       color: ${COLORS.secondary};
-      text-shadow: 0 0 4px ${COLORS.secondary};
-      letter-spacing: 1px;
+      text-shadow: 0 0 6px ${COLORS.secondary};
+      letter-spacing: 2px;
     }
     
     .crt-mult-box {
@@ -700,23 +978,23 @@ export function createCRTTerminalUI(container) {
       align-items: center;
       justify-content: center;
       border: 2px solid ${COLORS.warning};
-      border-radius: 4px;
+      border-radius: 2px;
       padding: ${SPACE.sm} ${SPACE.md};
-      min-width: 65px;
+      min-width: 70px;
       background: ${COLORS.warning}11;
     }
     
     .crt-mult-value {
       font-size: ${FONT.xl};
       color: ${COLORS.warning};
-      text-shadow: 0 0 12px ${COLORS.warning};
+      text-shadow: 0 0 15px ${COLORS.warning};
       line-height: 1;
     }
     
     .crt-mult-label {
       font-size: ${FONT.xs};
-      color: ${COLORS.warning}aa;
-      letter-spacing: 1px;
+      color: ${COLORS.warning}cc;
+      letter-spacing: 2px;
     }
     
     .crt-recent-row {
@@ -725,9 +1003,9 @@ export function createCRTTerminalUI(container) {
       gap: ${SPACE.md};
       width: 100%;
       padding: ${SPACE.sm} ${SPACE.md};
-      background: ${COLORS.bgDark}66;
+      background: ${COLORS.bgDark}88;
       border: 1px solid ${COLORS.primary}22;
-      border-radius: 4px;
+      border-radius: 2px;
       margin-bottom: ${SPACE.md};
       overflow-x: auto;
     }
@@ -735,9 +1013,9 @@ export function createCRTTerminalUI(container) {
     .crt-recent-label {
       font-size: ${FONT.sm};
       color: ${COLORS.secondary};
-      text-shadow: 0 0 4px ${COLORS.secondary};
+      text-shadow: 0 0 6px ${COLORS.secondary};
       flex-shrink: 0;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
     }
     
     .crt-recent-orbs {
@@ -747,11 +1025,13 @@ export function createCRTTerminalUI(container) {
     }
     
     .crt-recent-orb {
-      font-size: ${FONT.md};
+      font-size: ${FONT.sm};
       flex-shrink: 0;
-      padding: 2px 4px;
-      background: ${COLORS.bgDark}88;
+      padding: 2px 6px;
+      background: ${COLORS.bgDark};
       border-radius: 2px;
+      border: 1px solid currentColor;
+      opacity: 0.8;
     }
     
     /* ===== PULL BUTTON AREA ===== */
@@ -765,21 +1045,24 @@ export function createCRTTerminalUI(container) {
       padding: ${SPACE.md} 0;
     }
     
+    /* PULL BUTTON - NO SIZE CHANGE on press */
     .crt-pull-btn {
       font-family: 'VT323', 'Courier New', monospace;
-      width: 180px;
-      height: 180px;
+      width: 160px;
+      height: 160px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, ${COLORS.bgLight} 0%, ${COLORS.bgDark} 60%, ${COLORS.bgDark} 100%);
+      background: 
+        radial-gradient(circle at 35% 35%, ${COLORS.bgLight} 0%, ${COLORS.bgDark} 50%),
+        radial-gradient(circle at center, ${COLORS.primary}11 0%, transparent 70%);
       border: 3px solid ${COLORS.primary};
       color: ${COLORS.primary};
       font-size: ${FONT.xl};
       cursor: pointer;
-      text-shadow: 0 0 12px ${COLORS.primary};
+      text-shadow: 0 0 15px ${COLORS.primary};
       box-shadow: 
-        0 0 25px ${COLORS.primary}44,
-        inset 0 0 40px ${COLORS.primary}15,
-        0 6px 20px rgba(0,0,0,0.4);
+        0 0 30px ${COLORS.primary}33,
+        inset 0 0 50px ${COLORS.primary}11,
+        0 4px 15px rgba(0,0,0,0.5);
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       display: flex;
@@ -787,38 +1070,41 @@ export function createCRTTerminalUI(container) {
       align-items: center;
       justify-content: center;
       gap: ${SPACE.sm};
-      transition: all 0.15s ease;
+      transition: box-shadow 0.1s ease, background 0.1s ease;
       position: relative;
     }
     
     .crt-pull-btn::before {
       content: '';
       position: absolute;
-      top: 6px;
-      left: 6px;
-      right: 6px;
-      bottom: 6px;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
       border-radius: 50%;
-      border: 1px solid ${COLORS.primary}33;
+      border: 1px solid ${COLORS.primary}44;
     }
     
+    /* FIXED: No scale transform on active */
     .crt-pull-btn:active {
-      transform: scale(0.95);
       box-shadow: 
-        0 0 40px ${COLORS.primary}66,
-        inset 0 0 50px ${COLORS.primary}25,
-        0 2px 10px rgba(0,0,0,0.3);
+        0 0 50px ${COLORS.primary}55,
+        inset 0 0 60px ${COLORS.primary}22,
+        0 2px 8px rgba(0,0,0,0.4);
+      background: 
+        radial-gradient(circle at 35% 35%, ${COLORS.bgLight} 0%, ${COLORS.bgDark} 50%),
+        radial-gradient(circle at center, ${COLORS.primary}22 0%, transparent 70%);
     }
     
     .crt-pull-btn:disabled {
-      opacity: 0.35;
+      opacity: 0.3;
       cursor: not-allowed;
     }
     
     .crt-pull-text {
       font-size: ${FONT.xl};
       font-weight: bold;
-      letter-spacing: 2px;
+      letter-spacing: 4px;
     }
     
     .crt-pull-stats {
@@ -829,26 +1115,26 @@ export function createCRTTerminalUI(container) {
     
     .crt-pull-orb-count {
       color: ${COLORS.accent};
-      text-shadow: 0 0 6px ${COLORS.accent};
+      text-shadow: 0 0 8px ${COLORS.accent};
     }
     
     .crt-pull-health {
       color: ${COLORS.success};
-      text-shadow: 0 0 6px ${COLORS.success};
+      text-shadow: 0 0 8px ${COLORS.success};
     }
     
     /* ===== LAST ORB DISPLAY ===== */
     .crt-last-orb {
       font-size: ${FONT.xl};
       margin: ${SPACE.md} 0;
-      min-height: 44px;
+      min-height: 50px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: ${SPACE.sm} ${SPACE.lg};
-      background: ${COLORS.bgDark}88;
-      border-radius: 4px;
-      border: 1px solid ${COLORS.primary}22;
+      background: ${COLORS.bgDark}cc;
+      border-radius: 2px;
+      border: 1px solid ${COLORS.primary}33;
     }
     
     .crt-last-orb-empty {
@@ -864,24 +1150,26 @@ export function createCRTTerminalUI(container) {
       gap: ${SPACE.sm};
       width: 100%;
       padding: ${SPACE.md};
-      background: ${COLORS.bgDark}66;
+      background: ${COLORS.bgDark}88;
       border: 1px solid ${COLORS.primary}22;
-      border-radius: 4px;
+      border-radius: 2px;
       margin-top: ${SPACE.md};
     }
     
     .crt-bag-item {
-      font-size: ${FONT.sm};
+      font-size: ${FONT.xs};
       display: flex;
       align-items: center;
       gap: 2px;
-      padding: 2px 6px;
+      padding: 3px 8px;
       background: ${COLORS.bgDark};
       border-radius: 2px;
+      border: 1px solid currentColor;
+      opacity: 0.8;
     }
     
     .crt-bag-count {
-      font-size: ${FONT.sm};
+      font-size: ${FONT.xs};
       color: ${COLORS.textMuted};
     }
     
@@ -894,16 +1182,19 @@ export function createCRTTerminalUI(container) {
     .crt-game-over-title {
       font-size: ${FONT.xl};
       color: ${COLORS.danger};
-      text-shadow: 0 0 20px ${COLORS.danger};
-      letter-spacing: 4px;
+      text-shadow: 
+        0 0 25px ${COLORS.danger},
+        3px 0 0 ${COLORS.glitchCyan}44,
+        -3px 0 0 ${COLORS.glitchRed}44;
+      letter-spacing: 6px;
       margin-bottom: ${SPACE.lg};
-      animation: warningPulse 1s infinite;
+      animation: warningPulse 0.8s infinite;
     }
     
     .crt-final-stats {
-      background: ${COLORS.bgDark}88;
-      border: 1px solid ${COLORS.primary}33;
-      border-radius: 4px;
+      background: ${COLORS.bgDark}cc;
+      border: 1px solid ${COLORS.primary}44;
+      border-radius: 2px;
       padding: ${SPACE.lg};
       margin: ${SPACE.lg} 0;
       text-align: left;
@@ -913,7 +1204,7 @@ export function createCRTTerminalUI(container) {
       display: flex;
       justify-content: space-between;
       padding: ${SPACE.sm} 0;
-      border-bottom: 1px solid ${COLORS.primary}22;
+      border-bottom: 1px dashed ${COLORS.primary}22;
       font-size: ${FONT.md};
     }
     
@@ -925,15 +1216,22 @@ export function createCRTTerminalUI(container) {
       color: ${COLORS.secondary};
     }
     
+    .crt-final-stat-label::before {
+      content: '> ';
+      color: ${COLORS.primary};
+    }
+    
     .crt-final-stat-value {
       color: ${COLORS.primary};
-      text-shadow: 0 0 6px ${COLORS.primary};
+      text-shadow: 0 0 8px ${COLORS.primary};
     }
     
     .crt-final-score {
       font-size: ${FONT.xxl};
       color: ${COLORS.moonrock};
-      text-shadow: 0 0 20px ${COLORS.moonrock};
+      text-shadow: 
+        0 0 25px ${COLORS.moonrock},
+        0 0 50px ${COLORS.moonrock}44;
       margin: ${SPACE.md} 0;
     }
     
@@ -941,30 +1239,61 @@ export function createCRTTerminalUI(container) {
     .crt-level-complete-title {
       font-size: ${FONT.xl};
       color: ${COLORS.success};
-      text-shadow: 0 0 15px ${COLORS.success};
-      letter-spacing: 3px;
+      text-shadow: 
+        0 0 20px ${COLORS.success},
+        0 0 40px ${COLORS.success}44;
+      letter-spacing: 4px;
       margin-bottom: ${SPACE.lg};
     }
     
     .crt-level-points {
       font-size: ${FONT.xxl};
       color: ${COLORS.accent};
-      text-shadow: 0 0 15px ${COLORS.accent};
+      text-shadow: 
+        0 0 20px ${COLORS.accent},
+        0 0 40px ${COLORS.accent}44;
     }
     
     .crt-decision-info {
       font-size: ${FONT.md};
       margin: ${SPACE.lg} 0;
       padding: ${SPACE.md};
-      background: ${COLORS.bgDark}66;
-      border-radius: 4px;
-      border: 1px solid ${COLORS.primary}22;
+      background: ${COLORS.bgDark}88;
+      border-radius: 2px;
+      border: 1px solid ${COLORS.primary}33;
     }
     
     .crt-decision-row {
       display: flex;
       justify-content: space-between;
       padding: ${SPACE.sm} 0;
+      border-bottom: 1px dashed ${COLORS.primary}22;
+    }
+    
+    .crt-decision-row:last-child {
+      border-bottom: none;
+    }
+    
+    /* ===== TERMINAL OUTPUT EFFECT ===== */
+    .crt-terminal-line {
+      opacity: 0;
+      animation: terminalFadeIn 0.05s ease-out forwards;
+    }
+    
+    @keyframes terminalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-2px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* ===== NUMBER SCRAMBLE EFFECT ===== */
+    .scramble-text {
+      display: inline-block;
     }
   `;
   
@@ -976,16 +1305,20 @@ export function createCRTTerminalUI(container) {
   crtContainer.innerHTML = `
     <div class="crt-screen">
       <div class="crt-scanlines"></div>
+      <div class="crt-scanbar"></div>
       <div class="crt-flicker"></div>
       <div class="crt-curvature"></div>
+      <div class="crt-noise"></div>
+      <div class="crt-glitch"></div>
+      <div class="crt-interference"></div>
       <div class="crt-header">
-        <span class="header-left">GLITCH BOMB</span>
+        <span class="header-left glitch-text" data-text="GLITCH_BOMB">GLITCH_BOMB</span>
         <span class="header-right">1000 MR</span>
       </div>
       <div class="crt-content">
         <div class="crt-main"></div>
       </div>
-      <div class="crt-footer">SYSTEM ONLINE</div>
+      <div class="crt-footer">SYS_ONLINE // READY</div>
     </div>
   `;
   container.appendChild(crtContainer);
@@ -994,45 +1327,118 @@ export function createCRTTerminalUI(container) {
   const headerRight = crtContainer.querySelector('.header-right');
   const footer = crtContainer.querySelector('.crt-footer');
   const flickerEl = crtContainer.querySelector('.crt-flicker');
+  const glitchEl = crtContainer.querySelector('.crt-glitch');
+  const interferenceEl = crtContainer.querySelector('.crt-interference');
+  const noiseEl = crtContainer.querySelector('.crt-noise');
   
   // Start CRT effects
-  startCRTEffects(flickerEl);
+  startCRTEffects(flickerEl, glitchEl, interferenceEl, noiseEl);
   
   // Boot sequence
   let booted = false;
   let bootAbortController = null;
   
-  function startCRTEffects(flickerEl) {
-    // Random flicker effect
+  function startCRTEffects(flickerEl, glitchEl, interferenceEl, noiseEl) {
+    // Random flicker effect - more intense
     flickerTimeline = gsap.timeline({ repeat: -1 });
     flickerTimeline.to(flickerEl, {
-      opacity: 0.05,
-      duration: 0.05,
+      opacity: 0.06,
+      duration: 0.03,
       ease: 'steps(1)',
     });
     flickerTimeline.to(flickerEl, {
       opacity: 0.02,
-      duration: 0.1,
+      duration: 0.08,
       ease: 'steps(1)',
     });
     flickerTimeline.to(flickerEl, {
       opacity: 0,
-      duration: 2 + Math.random() * 3,
+      duration: 1.5 + Math.random() * 2,
       ease: 'none',
     });
     flickerTimeline.to(flickerEl, {
-      opacity: 0.08,
+      opacity: 0.1,
       duration: 0.02,
       ease: 'steps(1)',
     });
     flickerTimeline.to(flickerEl, {
       opacity: 0,
-      duration: 0.5 + Math.random() * 2,
+      duration: 0.3 + Math.random(),
       ease: 'none',
     });
+    
+    // Random interference line effect
+    function triggerInterference() {
+      const delay = 3000 + Math.random() * 8000;
+      setTimeout(() => {
+        if (!interferenceEl) return;
+        const startY = Math.random() * 100;
+        gsap.fromTo(interferenceEl,
+          { top: `${startY}%`, opacity: 0 },
+          { 
+            top: `${startY + 20}%`,
+            opacity: 0.6,
+            duration: 0.15,
+            ease: 'power2.out',
+            onComplete: () => {
+              gsap.to(interferenceEl, { opacity: 0, duration: 0.1 });
+            }
+          }
+        );
+        triggerInterference();
+      }, delay);
+    }
+    triggerInterference();
+    
+    // Noise intensity variation
+    noiseInterval = setInterval(() => {
+      if (noiseEl) {
+        const intensity = 0.02 + Math.random() * 0.04;
+        noiseEl.style.opacity = intensity;
+      }
+    }, 100);
   }
   
-  function typeLine(element, text, speed = 20) {
+  // Trigger a heavy glitch effect
+  function triggerGlitch(element) {
+    if (!element) return;
+    element.classList.add('heavy-glitch');
+    setTimeout(() => {
+      element.classList.remove('heavy-glitch');
+    }, 300);
+  }
+  
+  // Scramble number effect
+  function scrambleNumber(element, finalValue, duration = 500) {
+    if (!element) return;
+    const startTime = Date.now();
+    const chars = '0123456789!@#$%';
+    
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      if (progress >= 1) {
+        clearInterval(interval);
+        element.textContent = finalValue;
+        return;
+      }
+      
+      // Generate scrambled text
+      let scrambled = '';
+      const finalStr = String(finalValue);
+      for (let i = 0; i < finalStr.length; i++) {
+        if (Math.random() > progress) {
+          scrambled += chars[Math.floor(Math.random() * chars.length)];
+        } else {
+          scrambled += finalStr[i];
+        }
+      }
+      element.textContent = scrambled;
+    }, 30);
+  }
+  
+  function typeLine(element, text, speed = 15) {
     return new Promise(resolve => {
       let i = 0;
       const interval = setInterval(() => {
@@ -1073,24 +1479,39 @@ export function createCRTTerminalUI(container) {
     crtContainer.addEventListener('click', clickHandler, { once: true });
     
     const lines = [
-      '> INITIALIZING SYSTEM...',
-      '> LOADING GLITCH_BOMB.EXE',
-      '> MEMORY CHECK.......... OK',
-      '> QUANTUM CORE.......... ONLINE',
-      '> ORB MATRIX............ CALIBRATED',
-      '> MOON ROCK RESERVES.... LOADED',
+      '╔══════════════════════════════════════╗',
+      '║  GLITCH_BOMB TERMINAL v2.0.4        ║',
+      '║  (c) 2087 QUANTUM DYNAMICS INC      ║',
+      '╚══════════════════════════════════════╝',
       '',
-      '> SYSTEM READY_',
+      '> BIOS CHECK................ [  OK  ]',
+      '> MEMORY TEST............... [  OK  ]',
+      '> QUANTUM CORE INIT......... [  OK  ]',
+      '> LOADING ORB MATRIX........ [  OK  ]',
+      '> CALIBRATING SENSORS....... [  OK  ]',
+      '> MOON ROCK RESERVES........ LOADED',
+      '> GLITCH CHIP INTERFACE..... ONLINE',
+      '',
+      '> ALL SYSTEMS NOMINAL',
+      '> AWAITING OPERATOR INPUT_',
     ];
     
     try {
-      for (const line of lines) {
+      for (let i = 0; i < lines.length; i++) {
         if (signal.aborted) return;
-        await typeLine(bootText, line, 12);
+        
+        // Add terminal line effect
+        await typeLine(bootText, lines[i], 8);
         if (signal.aborted) return;
         bootText.textContent += '\n';
+        
+        // Random glitch during boot
+        if (Math.random() > 0.7) {
+          triggerGlitch(mainArea);
+        }
+        
         await new Promise((r, reject) => {
-          const timeout = setTimeout(r, 80);
+          const timeout = setTimeout(r, 50);
           signal.addEventListener('abort', () => {
             clearTimeout(timeout);
             reject(new Error('aborted'));
@@ -1099,8 +1520,12 @@ export function createCRTTerminalUI(container) {
       }
       
       if (signal.aborted) return;
+      
+      // Final dramatic pause with heavy glitch
+      triggerGlitch(crtContainer.querySelector('.crt-screen'));
+      
       await new Promise((r, reject) => {
-        const timeout = setTimeout(r, 400);
+        const timeout = setTimeout(r, 600);
         signal.addEventListener('abort', () => {
           clearTimeout(timeout);
           reject(new Error('aborted'));
@@ -1111,7 +1536,6 @@ export function createCRTTerminalUI(container) {
       crtContainer.removeEventListener('click', clickHandler);
       render(gameManager.getSnapshot());
     } catch (e) {
-      // Aborted - skip handled elsewhere
       crtContainer.removeEventListener('click', clickHandler);
     }
   }
@@ -1122,7 +1546,7 @@ export function createCRTTerminalUI(container) {
       if (i < health) {
         html += '<span class="crt-heart">[+]</span>';
       } else {
-        html += '<span class="crt-heart crt-heart-empty">[+]</span>';
+        html += '<span class="crt-heart crt-heart-empty">[_]</span>';
       }
     }
     return html;
@@ -1133,11 +1557,11 @@ export function createCRTTerminalUI(container) {
       case OrbType.POINT: return `+${orb.value} PTS`;
       case OrbType.BOMB: return `-${orb.value} HP`;
       case OrbType.HEALTH: return `+${orb.value} HP`;
-      case OrbType.MULTIPLIER: return `+${orb.value}x MULT`;
+      case OrbType.MULTIPLIER: return `+${orb.value}x`;
       case OrbType.POINTS_PER_ANYORB: return `+${orb.value}/ORB`;
       case OrbType.POINTS_PER_BOMBPULLED: return `+${orb.value}/BOMB`;
-      case OrbType.GLITCH_CHIPS: return `+${orb.value} CHIPS`;
-      case OrbType.MOONROCKS: return `+${orb.value} ROCKS`;
+      case OrbType.GLITCH_CHIPS: return `+${orb.value} GC`;
+      case OrbType.MOONROCKS: return `+${orb.value} MR`;
       default: return '';
     }
   }
@@ -1147,13 +1571,13 @@ export function createCRTTerminalUI(container) {
     const nextRound = game.round + 1;
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-title-lg crt-text">GLITCH BOMB</div>
-      <div class="crt-subtitle">QUANTUM ORB EXTRACTION</div>
+      <div class="crt-title crt-title-lg crt-text glitch-text" data-text="GLITCH_BOMB">GLITCH_BOMB</div>
+      <div class="crt-subtitle">> QUANTUM ORB EXTRACTION PROTOCOL</div>
       
       <div class="crt-stats">
         <div class="crt-stat">
-          <div class="crt-stat-label">MOON ROCKS</div>
-          <div class="crt-stat-value" style="color: ${COLORS.moonrock}; text-shadow: 0 0 10px ${COLORS.moonrock};">${game.moonRocks}</div>
+          <div class="crt-stat-label">MOON_ROCKS</div>
+          <div class="crt-stat-value" style="color: ${COLORS.moonrock}; text-shadow: 0 0 12px ${COLORS.moonrock};" id="mr-value">${game.moonRocks}</div>
         </div>
         <div class="crt-stat">
           <div class="crt-stat-label">ROUND</div>
@@ -1163,34 +1587,31 @@ export function createCRTTerminalUI(container) {
       
       <div class="crt-decision-info">
         <div class="crt-decision-row">
-          <span class="crt-label">ENTRY COST</span>
-          <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">10 ROCKS</span>
+          <span class="crt-label">> ENTRY_COST</span>
+          <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 8px ${COLORS.moonrock};">10 MR</span>
         </div>
       </div>
       
       <div class="crt-actions">
         <button class="crt-btn crt-btn-primary" id="btn-start" ${!actions.startRound ? 'disabled' : ''}>
-          INITIATE ROUND
+          INITIATE_ROUND
         </button>
       </div>
     `;
     
+    // Scramble the moon rocks value
+    scrambleNumber(mainArea.querySelector('#mr-value'), game.moonRocks, 400);
+    
     const startBtn = mainArea.querySelector('#btn-start');
     startBtn?.addEventListener('click', () => {
       if (actions.startRound) {
-        gsap.to(startBtn, { 
-          scale: 0.95,
-          duration: 0.1, 
-          yoyo: true, 
-          repeat: 1,
-          ease: 'power2.out'
-        });
+        triggerGlitch(mainArea);
         gameManager.doStartRound();
       }
     });
     
     headerRight.textContent = `${game.moonRocks} MR`;
-    footer.textContent = actions.startRound ? 'TAP TO BEGIN' : 'INSUFFICIENT ROCKS';
+    footer.textContent = actions.startRound ? '> TAP_TO_BEGIN' : '> ERROR: INSUFFICIENT_ROCKS';
   }
   
   function renderLevelActive(snapshot) {
@@ -1202,9 +1623,9 @@ export function createCRTTerminalUI(container) {
       ? recentOrbs.map(orb => {
           const color = ORB_COLORS[orb.type];
           const ascii = ORB_ASCII[orb.type];
-          return `<span class="crt-recent-orb" style="color: ${color}; text-shadow: 0 0 8px ${color};">${ascii}</span>`;
+          return `<span class="crt-recent-orb" style="color: ${color}; text-shadow: 0 0 10px ${color};">${ascii}</span>`;
         }).join('')
-      : `<span style="color: ${COLORS.textMuted};">NO ORBS DRAWN</span>`;
+      : `<span style="color: ${COLORS.textMuted};">EMPTY</span>`;
     
     // Build last drawn orb display
     let lastOrbHtml = '';
@@ -1213,9 +1634,9 @@ export function createCRTTerminalUI(container) {
       const ascii = ORB_ASCII[lastDrawnOrb.type];
       const desc = getOrbDescription(lastDrawnOrb);
       const extraClass = lastDrawnOrb.type === OrbType.BOMB ? 'crt-warning' : '';
-      lastOrbHtml = `<span style="color: ${color}; text-shadow: 0 0 12px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
+      lastOrbHtml = `<span style="color: ${color}; text-shadow: 0 0 15px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
     } else {
-      lastOrbHtml = `<span class="crt-last-orb-empty">DRAW TO BEGIN</span>`;
+      lastOrbHtml = `<span class="crt-last-orb-empty">> AWAITING_DRAW</span>`;
     }
     
     // Build bag contents display
@@ -1225,19 +1646,19 @@ export function createCRTTerminalUI(container) {
       .map(([type, count]) => {
         const color = ORB_COLORS[type];
         const ascii = ORB_ASCII[type];
-        return `<span class="crt-bag-item"><span style="color: ${color}; text-shadow: 0 0 4px ${color};">${ascii}</span><span class="crt-bag-count">x${count}</span></span>`;
+        return `<span class="crt-bag-item"><span style="color: ${color}; text-shadow: 0 0 6px ${color};">${ascii}</span><span class="crt-bag-count">x${count}</span></span>`;
       }).join('');
     
     mainArea.innerHTML = `
       <!-- Top Row: Forfeit | Score/Goal | Multiplier -->
       <div class="crt-level-top">
         <button class="crt-top-btn" id="btn-cashout-early">
-          FORFEIT
+          ABORT
         </button>
         
         <div class="crt-score-panel">
-          <div class="crt-score-main">${level?.points || 0}</div>
-          <div class="crt-score-goal">GOAL: ${level?.milestone || 0}</div>
+          <div class="crt-score-main" id="score-display">${level?.points || 0}</div>
+          <div class="crt-score-goal">TARGET: ${level?.milestone || 0}</div>
         </div>
         
         <div class="crt-mult-box">
@@ -1248,7 +1669,7 @@ export function createCRTTerminalUI(container) {
       
       <!-- Recent Orbs Row -->
       <div class="crt-recent-row">
-        <span class="crt-recent-label">HISTORY</span>
+        <span class="crt-recent-label">LOG:</span>
         <div class="crt-recent-orbs">
           ${recentOrbsHtml}
         </div>
@@ -1264,59 +1685,54 @@ export function createCRTTerminalUI(container) {
         <button class="crt-pull-btn" id="btn-draw" ${!actions.drawOrb ? 'disabled' : ''}>
           <span class="crt-pull-text">PULL</span>
           <span class="crt-pull-stats">
-            <span class="crt-pull-orb-count">${level?.orbsRemaining || 0} ORBS</span>
-            <span class="crt-pull-health">${level?.health || 0} HP</span>
+            <span class="crt-pull-orb-count">${level?.orbsRemaining || 0}</span>
+            <span class="crt-pull-health">${level?.health || 0}HP</span>
           </span>
         </button>
       </div>
       
       <!-- Bag Contents -->
       <div class="crt-bag-contents">
-        ${bagItemsHtml || `<span style="color: ${COLORS.textMuted};">EMPTY BAG</span>`}
+        ${bagItemsHtml || `<span style="color: ${COLORS.textMuted};">BAG_EMPTY</span>`}
       </div>
     `;
     
     // Forfeit button handler
     const cashoutBtn = mainArea.querySelector('#btn-cashout-early');
     cashoutBtn?.addEventListener('click', () => {
-      gsap.to(cashoutBtn, {
-        background: COLORS.danger + '33',
-        duration: 0.1,
-        yoyo: true,
-        repeat: 1,
-        onComplete: () => {
-          gameManager.doForfeitLevel();
-        }
-      });
+      triggerGlitch(mainArea);
+      gameManager.doForfeitLevel();
     });
     
     // Draw orb button handler
     const drawBtn = mainArea.querySelector('#btn-draw');
     drawBtn?.addEventListener('click', () => {
       if (actions.drawOrb) {
-        gsap.to(drawBtn, { 
-          scale: 0.93, 
-          duration: 0.1, 
-          yoyo: true, 
-          repeat: 1,
-          ease: 'power2.out'
-        });
+        triggerGlitch(drawBtn);
         gameManager.doDrawOrb();
       }
     });
     
     headerRight.textContent = `L${game.level} R${game.round}`;
-    footer.textContent = `${game.moonRocks} MR | ${game.glitchChips || 0} CHIPS`;
+    footer.textContent = `${game.moonRocks} MR // ${game.glitchChips || 0} GC`;
     
-    // Animate last orb reveal
+    // Animate last orb reveal with glitch
     if (lastDrawnOrb) {
       const orbEl = mainArea.querySelector('.crt-last-orb span');
       if (orbEl) {
         gsap.fromTo(orbEl, 
-          { opacity: 0, scale: 1.3, y: -15 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: 'back.out(1.5)' }
+          { opacity: 0, y: -10 },
+          { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }
         );
+        
+        // Extra glitch for bombs
+        if (lastDrawnOrb.type === OrbType.BOMB) {
+          triggerGlitch(mainArea);
+        }
       }
+      
+      // Scramble the score
+      scrambleNumber(mainArea.querySelector('#score-display'), level?.points || 0, 300);
     }
   }
   
@@ -1326,43 +1742,44 @@ export function createCRTTerminalUI(container) {
     const isMaxLevel = game.level >= 7;
     
     mainArea.innerHTML = `
-      <div class="crt-level-complete-title">
-        ${isMaxLevel ? 'ROUND COMPLETE' : 'LEVEL COMPLETE'}
+      <div class="crt-level-complete-title glitch-text" data-text="${isMaxLevel ? 'ROUND_COMPLETE' : 'LEVEL_COMPLETE'}">
+        ${isMaxLevel ? 'ROUND_COMPLETE' : 'LEVEL_COMPLETE'}
       </div>
       
-      <div class="crt-level-points">${points} PTS</div>
+      <div class="crt-level-points" id="points-display">${points}</div>
+      <div class="crt-label" style="margin-bottom: ${SPACE.lg};">POINTS_EARNED</div>
       
       <div class="crt-stats">
         <div class="crt-stat">
-          <div class="crt-stat-label">HEALTH LEFT</div>
-          <div class="crt-stat-value" style="color: ${COLORS.success}; text-shadow: 0 0 10px ${COLORS.success};">${level?.health || 0}</div>
+          <div class="crt-stat-label">HP_REMAINING</div>
+          <div class="crt-stat-value" style="color: ${COLORS.success}; text-shadow: 0 0 12px ${COLORS.success};">${level?.health || 0}</div>
         </div>
         <div class="crt-stat">
           <div class="crt-stat-label">MULTIPLIER</div>
-          <div class="crt-stat-value" style="color: ${COLORS.warning}; text-shadow: 0 0 10px ${COLORS.warning};">${(level?.multiplier || 1).toFixed(1)}x</div>
+          <div class="crt-stat-value" style="color: ${COLORS.warning}; text-shadow: 0 0 12px ${COLORS.warning};">${(level?.multiplier || 1).toFixed(1)}x</div>
         </div>
       </div>
       
       ${!isMaxLevel ? `
         <div class="crt-decision-info">
           <div class="crt-decision-row">
-            <span class="crt-label">CASH OUT</span>
-            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">+${points} ROCKS</span>
+            <span class="crt-label">> CASH_OUT</span>
+            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 8px ${COLORS.moonrock};">+${points} MR</span>
           </div>
           <div class="crt-decision-row">
-            <span class="crt-label">CONTINUE</span>
-            <span style="color: ${COLORS.currency}; text-shadow: 0 0 6px ${COLORS.currency};">+${points} CHIPS</span>
+            <span class="crt-label">> CONTINUE</span>
+            <span style="color: ${COLORS.currency}; text-shadow: 0 0 8px ${COLORS.currency};">+${points} GC</span>
           </div>
           <div class="crt-decision-row">
-            <span class="crt-label">NEXT LVL COST</span>
-            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">${game.nextLevelCost} ROCKS</span>
+            <span class="crt-label">> NEXT_LVL_COST</span>
+            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 8px ${COLORS.moonrock};">${game.nextLevelCost} MR</span>
           </div>
         </div>
       ` : `
         <div class="crt-decision-info">
           <div class="crt-decision-row">
-            <span class="crt-label">TOTAL EARNED</span>
-            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 6px ${COLORS.moonrock};">+${points} ROCKS</span>
+            <span class="crt-label">> TOTAL_EARNED</span>
+            <span style="color: ${COLORS.moonrock}; text-shadow: 0 0 8px ${COLORS.moonrock};">+${points} MR</span>
           </div>
         </div>
       `}
@@ -1370,49 +1787,38 @@ export function createCRTTerminalUI(container) {
       <div class="crt-actions">
         ${!isMaxLevel ? `
           <button class="crt-btn crt-btn-secondary" id="btn-continue" ${!actions.continueLevel ? 'disabled' : ''}>
-            CONTINUE TO L${game.level + 1}
+            CONTINUE_L${game.level + 1}
           </button>
         ` : ''}
         <button class="crt-btn crt-btn-success" id="btn-cashout">
-          ${isMaxLevel ? 'COLLECT REWARDS' : 'CASH OUT'}
+          ${isMaxLevel ? 'COLLECT_REWARDS' : 'CASH_OUT'}
         </button>
       </div>
     `;
+    
+    // Scramble points display
+    scrambleNumber(mainArea.querySelector('#points-display'), points, 600);
     
     const continueBtn = mainArea.querySelector('#btn-continue');
     const cashoutBtn = mainArea.querySelector('#btn-cashout');
     
     continueBtn?.addEventListener('click', () => {
       if (actions.continueLevel) {
-        gsap.to(continueBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
+        triggerGlitch(mainArea);
         gameManager.doContinueToNextLevel();
       }
     });
     
     cashoutBtn?.addEventListener('click', () => {
-      gsap.to(cashoutBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
+      triggerGlitch(mainArea);
       gameManager.doCashOut();
     });
     
     headerRight.textContent = `${game.moonRocks} MR`;
-    footer.textContent = isMaxLevel ? 'MAXIMUM LEVEL REACHED' : 'CHOOSE YOUR PATH';
+    footer.textContent = isMaxLevel ? '> MAX_LEVEL_REACHED' : '> SELECT_ACTION';
     
-    // Victory animation
-    const titleEl = mainArea.querySelector('.crt-level-complete-title');
-    if (titleEl) {
-      gsap.fromTo(titleEl,
-        { opacity: 0, y: -15, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(1.5)' }
-      );
-    }
-    
-    const pointsEl = mainArea.querySelector('.crt-level-points');
-    if (pointsEl) {
-      gsap.fromTo(pointsEl,
-        { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1, duration: 0.5, delay: 0.15, ease: 'elastic.out(1, 0.5)' }
-      );
-    }
+    // Victory glitch animation
+    triggerGlitch(mainArea);
   }
   
   function renderShop(snapshot) {
@@ -1432,7 +1838,7 @@ export function createCRTTerminalUI(container) {
       if (tierItems.length === 0) return;
       
       const tierColor = TIER_COLORS[tier];
-      itemsHtml += `<div class="crt-shop-tier-header" style="grid-column: 1 / -1; color: ${tierColor}; text-shadow: 0 0 6px ${tierColor}; font-size: ${FONT.sm}; letter-spacing: 2px; padding: ${SPACE.sm} 0; border-bottom: 1px solid ${tierColor}44; margin-top: ${SPACE.sm};">${tierNames[tier]}</div>`;
+      itemsHtml += `<div class="crt-shop-tier-header" style="grid-column: 1 / -1; color: ${tierColor}; border-color: ${tierColor}44;">> ${tierNames[tier]}</div>`;
       
       tierItems.forEach(item => {
         const orbAscii = ORB_ASCII[item.orb.type];
@@ -1442,25 +1848,25 @@ export function createCRTTerminalUI(container) {
         const disabled = !item.affordable ? 'disabled' : '';
         
         itemsHtml += `
-          <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${tierColor}44;">
-            <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 8px ${orbColor};">
+          <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${tierColor}55; color: ${tierColor};">
+            <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 10px ${orbColor};">
               ${orbAscii}
             </div>
             <div class="crt-shop-item-desc" style="color: ${orbColor};">
               ${desc}
             </div>
-            <div class="crt-shop-item-price">${price} CHIPS</div>
+            <div class="crt-shop-item-price">${price} GC</div>
           </div>
         `;
       });
     });
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-text">ORB SHOP</div>
+      <div class="crt-title crt-text glitch-text" data-text="ORB_SHOP">ORB_SHOP</div>
       
       <div style="text-align: center; margin-bottom: ${SPACE.md};">
-        <span class="crt-label">AVAILABLE CHIPS</span>
-        <div style="font-size: ${FONT.xl}; color: ${COLORS.currency}; text-shadow: 0 0 12px ${COLORS.currency}; margin-top: ${SPACE.xs};">
+        <span class="crt-label">> AVAILABLE_CHIPS</span>
+        <div style="font-size: ${FONT.xl}; color: ${COLORS.currency}; text-shadow: 0 0 15px ${COLORS.currency}; margin-top: ${SPACE.xs};" id="chips-display">
           ${shop?.glitchChips || 0}
         </div>
       </div>
@@ -1471,33 +1877,33 @@ export function createCRTTerminalUI(container) {
       
       <div class="crt-actions">
         <button class="crt-btn crt-btn-primary" id="btn-exit-shop">
-          START LEVEL ${game.level}
+          START_LEVEL_${game.level}
         </button>
       </div>
     `;
     
-    // Add click handlers for shop items
+    // Scramble chips display
+    scrambleNumber(mainArea.querySelector('#chips-display'), shop?.glitchChips || 0, 400);
+    
+    // Add click handlers for shop items - NO SIZE CHANGE
     mainArea.querySelectorAll('.crt-shop-item:not(.disabled)').forEach(el => {
       el.addEventListener('click', () => {
         const itemId = el.dataset.itemId;
         const result = gameManager.doPurchaseItem(itemId);
         if (result.success) {
-          gsap.fromTo(el, 
-            { backgroundColor: COLORS.primary + '33', scale: 0.95 },
-            { backgroundColor: 'transparent', scale: 1, duration: 0.25, ease: 'power2.out' }
-          );
+          triggerGlitch(el);
         }
       });
     });
     
     const exitBtn = mainArea.querySelector('#btn-exit-shop');
     exitBtn?.addEventListener('click', () => {
-      gsap.to(exitBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
+      triggerGlitch(mainArea);
       gameManager.doExitShop();
     });
     
     headerRight.textContent = `L${game.level} R${game.round}`;
-    footer.textContent = `${game.moonRocks} MR | BUY ORBS FOR YOUR BAG`;
+    footer.textContent = `${game.moonRocks} MR // BUY_ORBS_FOR_BAG`;
   }
   
   function renderGameOver(snapshot) {
@@ -1506,71 +1912,52 @@ export function createCRTTerminalUI(container) {
     
     mainArea.innerHTML = `
       <div class="crt-game-over">
-        <div class="crt-game-over-title">SYSTEM TERMINATED</div>
+        <div class="crt-game-over-title glitch-text" data-text="SYSTEM_TERMINATED">SYSTEM_TERMINATED</div>
         
         <div style="margin-bottom: ${SPACE.md};">
-          <span class="crt-label">FINAL MOON ROCKS</span>
-          <div class="crt-final-score">${finalRocks}</div>
+          <span class="crt-label">> FINAL_MOON_ROCKS</span>
+          <div class="crt-final-score" id="final-score">${finalRocks}</div>
         </div>
         
         <div class="crt-final-stats">
           <div class="crt-final-stat-row">
-            <span class="crt-final-stat-label">ROUNDS COMPLETED</span>
+            <span class="crt-final-stat-label">ROUNDS_COMPLETED</span>
             <span class="crt-final-stat-value">${finalScore?.roundsCompleted || 0} / 5</span>
           </div>
           <div class="crt-final-stat-row">
-            <span class="crt-final-stat-label">BEST ROUND NET</span>
+            <span class="crt-final-stat-label">BEST_ROUND_NET</span>
             <span class="crt-final-stat-value">${finalScore?.bestRoundNet || 0}</span>
           </div>
           <div class="crt-final-stat-row">
-            <span class="crt-final-stat-label">BEST LEVEL SCORE</span>
+            <span class="crt-final-stat-label">BEST_LEVEL_SCORE</span>
             <span class="crt-final-stat-value">${finalScore?.bestLevelPoints || 0}</span>
           </div>
         </div>
         
         <div class="crt-actions">
           <button class="crt-btn crt-btn-primary" id="btn-newgame">
-            REBOOT SYSTEM
+            REBOOT_SYSTEM
           </button>
         </div>
       </div>
     `;
     
+    // Scramble final score
+    scrambleNumber(mainArea.querySelector('#final-score'), finalRocks, 800);
+    
     const newGameBtn = mainArea.querySelector('#btn-newgame');
     newGameBtn?.addEventListener('click', () => {
-      gsap.to(newGameBtn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
+      triggerGlitch(crtContainer.querySelector('.crt-screen'));
       booted = false;
       gameManager.doNewGame();
       showBootSequence();
     });
     
     headerRight.textContent = 'OFFLINE';
-    footer.textContent = 'REBOOT TO CONTINUE';
+    footer.textContent = '> REBOOT_TO_CONTINUE';
     
-    // Game over animations
-    const titleEl = mainArea.querySelector('.crt-game-over-title');
-    if (titleEl) {
-      gsap.fromTo(titleEl,
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
-      );
-    }
-    
-    const scoreEl = mainArea.querySelector('.crt-final-score');
-    if (scoreEl) {
-      gsap.fromTo(scoreEl,
-        { scale: 0.8, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.5, delay: 0.2, ease: 'back.out(1.5)' }
-      );
-    }
-    
-    const statsEl = mainArea.querySelector('.crt-final-stats');
-    if (statsEl) {
-      gsap.fromTo(statsEl,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, delay: 0.4, ease: 'power2.out' }
-      );
-    }
+    // Heavy glitch on game over
+    triggerGlitch(mainArea);
   }
   
   function render(snapshot) {
@@ -1607,7 +1994,8 @@ export function createCRTTerminalUI(container) {
   return function cleanup() {
     if (unsubscribe) unsubscribe();
     if (flickerTimeline) flickerTimeline.kill();
-    if (scanLineTimeline) scanLineTimeline.kill();
+    if (glitchTimeline) glitchTimeline.kill();
+    if (noiseInterval) clearInterval(noiseInterval);
     styleEl.remove();
     crtContainer.remove();
   };
