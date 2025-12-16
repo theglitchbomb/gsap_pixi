@@ -1,7 +1,6 @@
 // Circular Orb Component
 // Large glowing orb display with particles and icon
 
-import { OrbType } from '../../../gameStateManager.js';
 import { ORB_COLORS, ORB_ICONS } from '../constants.js';
 import { getOrbDescription } from '../utils.js';
 
@@ -18,8 +17,7 @@ export function renderCircularOrb(orb, options = {}) {
   const color = ORB_COLORS[orb.type];
   const icon = ORB_ICONS[orb.type] || '';
   const desc = getOrbDescription(orb);
-  const isBomb = orb.type === OrbType.BOMB;
-  const animClass = isNew ? (isBomb ? 'crt-orb-reveal crt-orb-shake' : 'crt-orb-reveal') : '';
+  const animClass = isNew ? 'crt-orb-reveal' : '';
   const sizeClass = large ? 'crt-orb-large' : '';
   const areaClass = large ? 'crt-orb-display-large' : '';
   

@@ -5,7 +5,7 @@ import { OrbType } from '../../../gameStateManager.js';
 import { COLORS } from '../constants.js';
 import { renderCircularOrb, renderEmptyOrb } from '../components/CircularOrb.js';
 import { renderSmallOrb, renderBagOrb } from '../components/SmallOrb.js';
-import { scrambleNumber, triggerGlitch } from '../effects/index.js';
+import { scrambleNumber, triggerBombGlitch } from '../effects/index.js';
 
 /**
  * Render the level active screen
@@ -101,9 +101,9 @@ export function renderLevelActiveScreen(snapshot) {
     
     // Animate last orb reveal with glitch
     if (lastDrawnOrb) {
-      // Extra glitch for bombs
+      // Extra screen shake for bombs (delayed until after orb reveal animation)
       if (lastDrawnOrb.type === OrbType.BOMB) {
-        onGlitch(container);
+        triggerBombGlitch(container);
       }
       
       // Scramble the score

@@ -16,6 +16,21 @@ export function triggerGlitch(element) {
 }
 
 /**
+ * Trigger a heavy glitch effect after a delay (for bomb orb - waits for orb reveal to complete)
+ * @param {HTMLElement} element - Element to apply glitch to
+ */
+export function triggerBombGlitch(element) {
+  if (!element) return;
+  // Wait for orb reveal animation to complete before triggering screen shake
+  setTimeout(() => {
+    element.classList.add('heavy-glitch-long');
+    setTimeout(() => {
+      element.classList.remove('heavy-glitch-long');
+    }, TIMING.bombGlitchDuration);
+  }, TIMING.orbRevealDuration);
+}
+
+/**
  * Scramble a number display with random characters before settling
  * @param {HTMLElement} element - Element containing the number
  * @param {number|string} finalValue - The final value to display

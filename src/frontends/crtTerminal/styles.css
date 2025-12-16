@@ -234,6 +234,11 @@
   animation: heavyGlitch 0.3s ease-out;
 }
 
+/* Longer heavy glitch for bomb orb screen shake */
+.heavy-glitch-long {
+  animation: heavyGlitch 0.5s ease-out;
+}
+
 /* Interference line that occasionally appears */
 .crt-interference {
   position: absolute;
