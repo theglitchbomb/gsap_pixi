@@ -54,7 +54,7 @@ export function createCRTTerminalUI(container) {
   let flickerTimeline = null;
   let scanLineTimeline = null;
   
-  // Create styles
+  // Create styles - Mobile-first design with large touch targets
   const styleEl = document.createElement('style');
   styleEl.textContent = `
     @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
@@ -63,22 +63,26 @@ export function createCRTTerminalUI(container) {
       font-family: 'VT323', 'Courier New', monospace;
       width: 100%;
       height: 100vh;
+      height: 100dvh;
       max-height: 100vh;
+      max-height: 100dvh;
       overflow: hidden;
       background: ${COLORS.darkGreenBg};
       position: relative;
       display: flex;
       flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
     
     .crt-screen {
       flex: 1;
       position: relative;
-      margin: 8px;
-      padding: 12px;
+      margin: 4px;
+      padding: 16px;
       background: linear-gradient(135deg, ${COLORS.darkGreenBg} 0%, ${COLORS.darkBlue} 100%);
       border: 3px solid ${COLORS.terminalGreen}33;
-      border-radius: 20px;
+      border-radius: 12px;
       box-shadow: 
         inset 0 0 50px rgba(0, 255, 170, 0.1),
         0 0 20px rgba(0, 255, 170, 0.3);
@@ -95,10 +99,10 @@ export function createCRTTerminalUI(container) {
       bottom: 0;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.15) 0px,
-        rgba(0, 0, 0, 0.15) 1px,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
         transparent 1px,
-        transparent 3px
+        transparent 4px
       );
       pointer-events: none;
       z-index: 100;
@@ -130,10 +134,10 @@ export function createCRTTerminalUI(container) {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 8px;
-      border-bottom: 1px solid ${COLORS.terminalGreen}44;
+      padding: 8px 12px;
+      border-bottom: 2px solid ${COLORS.terminalGreen}44;
       color: ${COLORS.terminalGreen};
-      font-size: 14px;
+      font-size: 20px;
       text-shadow: 0 0 5px ${COLORS.terminalGreen}, 0 0 10px ${COLORS.terminalGreen}88;
       flex-shrink: 0;
     }
@@ -153,14 +157,15 @@ export function createCRTTerminalUI(container) {
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 8px;
+      padding: 16px;
       min-height: 0;
+      overflow-y: auto;
     }
     
     .crt-text {
       color: ${COLORS.terminalGreen};
       text-shadow: 0 0 5px ${COLORS.terminalGreen}, 0 0 10px ${COLORS.terminalGreen}66;
-      font-size: 16px;
+      font-size: 24px;
       line-height: 1.4;
     }
     
@@ -172,22 +177,25 @@ export function createCRTTerminalUI(container) {
     .crt-btn {
       font-family: 'VT323', 'Courier New', monospace;
       background: transparent;
-      border: 2px solid ${COLORS.terminalGreen};
+      border: 3px solid ${COLORS.terminalGreen};
       color: ${COLORS.terminalGreen};
-      padding: 10px 20px;
-      font-size: 18px;
+      padding: 18px 32px;
+      font-size: 28px;
       cursor: pointer;
       text-shadow: 0 0 5px ${COLORS.terminalGreen};
-      box-shadow: 0 0 10px ${COLORS.terminalGreen}44, inset 0 0 10px ${COLORS.terminalGreen}22;
+      box-shadow: 0 0 15px ${COLORS.terminalGreen}44, inset 0 0 15px ${COLORS.terminalGreen}22;
       transition: all 0.1s;
-      margin: 4px;
-      min-height: 44px;
+      margin: 8px;
+      min-height: 64px;
+      min-width: 200px;
       touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     
     .crt-btn:active {
-      background: ${COLORS.terminalGreen}22;
-      box-shadow: 0 0 20px ${COLORS.terminalGreen}88, inset 0 0 20px ${COLORS.terminalGreen}44;
+      background: ${COLORS.terminalGreen}33;
+      box-shadow: 0 0 25px ${COLORS.terminalGreen}aa, inset 0 0 25px ${COLORS.terminalGreen}55;
+      transform: scale(0.98);
     }
     
     .crt-btn:disabled {
@@ -199,54 +207,57 @@ export function createCRTTerminalUI(container) {
       border-color: ${COLORS.warning};
       color: ${COLORS.warning};
       text-shadow: 0 0 5px ${COLORS.warning};
-      box-shadow: 0 0 10px ${COLORS.warning}44, inset 0 0 10px ${COLORS.warning}22;
+      box-shadow: 0 0 15px ${COLORS.warning}44, inset 0 0 15px ${COLORS.warning}22;
     }
     
     .crt-btn-blue {
       border-color: ${COLORS.bluePhosphor};
       color: ${COLORS.bluePhosphor};
       text-shadow: 0 0 5px ${COLORS.bluePhosphor};
-      box-shadow: 0 0 10px ${COLORS.bluePhosphor}44, inset 0 0 10px ${COLORS.bluePhosphor}22;
+      box-shadow: 0 0 15px ${COLORS.bluePhosphor}44, inset 0 0 15px ${COLORS.bluePhosphor}22;
     }
     
     .crt-stats {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 12px;
       width: 100%;
-      max-width: 320px;
-      margin-bottom: 12px;
+      max-width: 100%;
+      margin-bottom: 20px;
     }
     
     .crt-stat {
       text-align: center;
-      padding: 6px;
-      border: 1px solid ${COLORS.terminalGreen}33;
+      padding: 12px 8px;
+      border: 2px solid ${COLORS.terminalGreen}33;
+      border-radius: 8px;
     }
     
     .crt-stat-label {
-      font-size: 11px;
+      font-size: 18px;
       color: ${COLORS.bluePhosphor};
       text-shadow: 0 0 3px ${COLORS.bluePhosphor};
       text-transform: uppercase;
+      margin-bottom: 4px;
     }
     
     .crt-stat-value {
-      font-size: 20px;
+      font-size: 36px;
       color: ${COLORS.terminalGreen};
-      text-shadow: 0 0 8px ${COLORS.terminalGreen};
+      text-shadow: 0 0 10px ${COLORS.terminalGreen};
     }
     
     .crt-health {
       display: flex;
       justify-content: center;
-      gap: 4px;
-      font-size: 18px;
+      gap: 8px;
+      font-size: 28px;
+      flex-wrap: wrap;
     }
     
     .crt-heart {
       color: ${COLORS.brightGreen};
-      text-shadow: 0 0 5px ${COLORS.brightGreen};
+      text-shadow: 0 0 8px ${COLORS.brightGreen};
     }
     
     .crt-heart-empty {
@@ -255,18 +266,20 @@ export function createCRTTerminalUI(container) {
     
     .crt-progress {
       width: 100%;
-      max-width: 280px;
-      height: 20px;
-      border: 1px solid ${COLORS.terminalGreen}66;
+      max-width: 100%;
+      height: 32px;
+      border: 2px solid ${COLORS.terminalGreen}66;
+      border-radius: 4px;
       position: relative;
-      margin: 8px 0;
+      margin: 12px 0;
     }
     
     .crt-progress-bar {
       height: 100%;
       background: ${COLORS.terminalGreen};
-      box-shadow: 0 0 10px ${COLORS.terminalGreen};
+      box-shadow: 0 0 15px ${COLORS.terminalGreen};
       transition: width 0.3s;
+      border-radius: 2px;
     }
     
     .crt-progress-text {
@@ -274,15 +287,16 @@ export function createCRTTerminalUI(container) {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 12px;
+      font-size: 20px;
       color: ${COLORS.darkGreenBg};
       mix-blend-mode: difference;
+      font-weight: bold;
     }
     
     .crt-orb-display {
-      font-size: 32px;
-      margin: 12px 0;
-      min-height: 48px;
+      font-size: 48px;
+      margin: 20px 0;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -291,25 +305,33 @@ export function createCRTTerminalUI(container) {
     .crt-shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      gap: 12px;
       width: 100%;
-      max-width: 340px;
+      max-width: 100%;
       overflow-y: auto;
-      max-height: 45vh;
-      padding: 4px;
+      max-height: 50vh;
+      padding: 8px;
     }
     
     .crt-shop-item {
-      border: 1px solid ${COLORS.terminalGreen}44;
-      padding: 8px;
+      border: 2px solid ${COLORS.terminalGreen}44;
+      border-radius: 8px;
+      padding: 16px 12px;
       text-align: center;
-      font-size: 12px;
+      font-size: 18px;
       cursor: pointer;
       touch-action: manipulation;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      -webkit-tap-highlight-color: transparent;
     }
     
     .crt-shop-item:active:not(.disabled) {
-      background: ${COLORS.terminalGreen}22;
+      background: ${COLORS.terminalGreen}33;
+      transform: scale(0.98);
     }
     
     .crt-shop-item.disabled {
@@ -318,24 +340,26 @@ export function createCRTTerminalUI(container) {
     }
     
     .crt-shop-item-orb {
-      font-size: 20px;
-      margin-bottom: 2px;
+      font-size: 32px;
+      margin-bottom: 8px;
     }
     
     .crt-shop-item-price {
+      font-size: 22px;
       color: ${COLORS.magenta};
-      text-shadow: 0 0 3px ${COLORS.magenta};
+      text-shadow: 0 0 5px ${COLORS.magenta};
+      margin-top: 4px;
     }
     
     .crt-title {
-      font-size: 24px;
-      margin-bottom: 8px;
+      font-size: 36px;
+      margin-bottom: 12px;
       text-align: center;
     }
     
     .crt-subtitle {
-      font-size: 14px;
-      margin-bottom: 12px;
+      font-size: 22px;
+      margin-bottom: 20px;
       text-align: center;
       color: ${COLORS.bluePhosphor};
       text-shadow: 0 0 5px ${COLORS.bluePhosphor};
@@ -343,20 +367,30 @@ export function createCRTTerminalUI(container) {
     
     .crt-actions {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      width: 100%;
+    }
+    
+    .crt-actions-row {
+      display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 12px;
+      width: 100%;
     }
     
     .crt-boot-text {
-      font-size: 12px;
+      font-size: 20px;
       color: ${COLORS.terminalGreen};
-      text-shadow: 0 0 3px ${COLORS.terminalGreen};
+      text-shadow: 0 0 5px ${COLORS.terminalGreen};
       white-space: pre-wrap;
       text-align: left;
       width: 100%;
-      max-width: 300px;
+      max-width: 100%;
+      padding: 0 16px;
     }
     
     .crt-cursor {
@@ -370,7 +404,7 @@ export function createCRTTerminalUI(container) {
     
     .crt-warning {
       color: ${COLORS.warning};
-      text-shadow: 0 0 8px ${COLORS.warning};
+      text-shadow: 0 0 10px ${COLORS.warning};
       animation: warningPulse 0.5s infinite;
     }
     
@@ -380,12 +414,17 @@ export function createCRTTerminalUI(container) {
     }
     
     .crt-footer {
-      padding: 6px 8px;
-      border-top: 1px solid ${COLORS.terminalGreen}44;
-      font-size: 11px;
-      color: ${COLORS.terminalGreen}88;
+      padding: 10px 12px;
+      border-top: 2px solid ${COLORS.terminalGreen}44;
+      font-size: 18px;
+      color: ${COLORS.terminalGreen}aa;
       text-align: center;
       flex-shrink: 0;
+    }
+    
+    .crt-skip-hint {
+      font-size: 20px;
+      color: ${COLORS.terminalGreen}66;
     }
   `;
   
@@ -481,7 +520,7 @@ export function createCRTTerminalUI(container) {
     bootAbortController = new AbortController();
     const signal = bootAbortController.signal;
     
-    mainArea.innerHTML = '<div class="crt-boot-text"></div><div class="crt-skip-hint" style="position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 12px; color: #00ffaa66;">[ CLICK TO SKIP ]</div>';
+    mainArea.innerHTML = '<div class="crt-boot-text"></div><div class="crt-skip-hint" style="position: absolute; bottom: 30px; left: 0; right: 0; text-align: center;">[ TAP TO SKIP ]</div>';
     const bootText = mainArea.querySelector('.crt-boot-text');
     
     // Add click listener to skip
@@ -575,13 +614,13 @@ export function createCRTTerminalUI(container) {
         </div>
       </div>
       
-      <div class="crt-text" style="margin: 12px 0; text-align: center;">
+      <div class="crt-text" style="margin: 20px 0; text-align: center;">
         <span class="crt-prompt">> </span>ENTRY COST: 10 ROCKS
       </div>
       
       <div class="crt-actions">
         <button class="crt-btn" id="btn-start" ${!actions.startRound ? 'disabled' : ''}>
-          > START ROUND_
+          START ROUND
         </button>
       </div>
     `;
@@ -599,8 +638,8 @@ export function createCRTTerminalUI(container) {
       }
     });
     
-    headerRight.textContent = `ROCKS: ${game.moonRocks}`;
-    footer.textContent = actions.startRound ? 'PRESS START TO BEGIN' : 'INSUFFICIENT ROCKS';
+    headerRight.textContent = `${game.moonRocks}`;
+    footer.textContent = actions.startRound ? 'TAP START TO BEGIN' : 'NEED MORE ROCKS';
   }
   
   function renderLevelActive(snapshot) {
@@ -614,13 +653,13 @@ export function createCRTTerminalUI(container) {
       const ascii = ORB_ASCII[lastDrawnOrb.type];
       const desc = getOrbDescription(lastDrawnOrb);
       const extraClass = lastDrawnOrb.type === OrbType.BOMB ? 'crt-warning' : '';
-      orbDisplay = `<span style="color: ${color}; text-shadow: 0 0 10px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
+      orbDisplay = `<span style="color: ${color}; text-shadow: 0 0 15px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
     } else {
-      orbDisplay = `<span class="crt-prompt">DRAW ORB?</span>`;
+      orbDisplay = `<span class="crt-prompt">TAP DRAW</span>`;
     }
     
     mainArea.innerHTML = `
-      <div class="crt-text" style="text-align: center; margin-bottom: 8px;">
+      <div class="crt-text" style="text-align: center; margin-bottom: 12px;">
         <span class="crt-prompt">LEVEL ${game.level}</span> | TARGET: ${level?.milestone || 0}
       </div>
       
@@ -630,7 +669,7 @@ export function createCRTTerminalUI(container) {
           <div class="crt-stat-value">${level?.points || 0}</div>
         </div>
         <div class="crt-stat">
-          <div class="crt-stat-label">MULTIPLIER</div>
+          <div class="crt-stat-label">MULT</div>
           <div class="crt-stat-value">${(level?.multiplier || 1).toFixed(1)}x</div>
         </div>
       </div>
@@ -648,13 +687,13 @@ export function createCRTTerminalUI(container) {
         ${orbDisplay}
       </div>
       
-      <div class="crt-text" style="text-align: center; font-size: 12px; margin-bottom: 8px;">
-        ORBS IN BAG: ${level?.orbsRemaining || 0}/${level?.totalOrbs || 0}
+      <div class="crt-text" style="text-align: center; font-size: 20px; margin-bottom: 12px;">
+        ORBS: ${level?.orbsRemaining || 0}/${level?.totalOrbs || 0}
       </div>
       
       <div class="crt-actions">
         <button class="crt-btn" id="btn-draw" ${!actions.drawOrb ? 'disabled' : ''}>
-          > DRAW ORB_
+          DRAW ORB
         </button>
       </div>
     `;
@@ -673,7 +712,7 @@ export function createCRTTerminalUI(container) {
       }
     });
     
-    headerRight.textContent = `LVL:${game.level} R:${game.round}`;
+    headerRight.textContent = `L${game.level} R${game.round}`;
     footer.textContent = `ROCKS: ${game.moonRocks} | CHIPS: ${game.glitchChips || 0}`;
     
     // Animate orb reveal
@@ -693,31 +732,31 @@ export function createCRTTerminalUI(container) {
     
     mainArea.innerHTML = `
       <div class="crt-title crt-text" style="color: ${COLORS.brightGreen};">
-        >> LEVEL COMPLETE <<
+        LEVEL COMPLETE
       </div>
       
       <div class="crt-stats">
         <div class="crt-stat">
-          <div class="crt-stat-label">POINTS EARNED</div>
+          <div class="crt-stat-label">POINTS</div>
           <div class="crt-stat-value">${level?.points || game.points || 0}</div>
         </div>
         <div class="crt-stat">
-          <div class="crt-stat-label">HEALTH LEFT</div>
+          <div class="crt-stat-label">HEALTH</div>
           <div class="crt-stat-value">${level?.health || 0}</div>
         </div>
       </div>
       
-      <div class="crt-text" style="margin: 12px 0; text-align: center;">
-        <span class="crt-prompt">> </span>CONTINUE TO LEVEL ${game.level + 1}?<br>
-        <span style="font-size: 12px;">COST: ${game.nextLevelCost} MOON ROCKS</span>
+      <div class="crt-text" style="margin: 20px 0; text-align: center;">
+        <span class="crt-prompt">> </span>LEVEL ${game.level + 1}?<br>
+        <span style="font-size: 22px;">COST: ${game.nextLevelCost} ROCKS</span>
       </div>
       
       <div class="crt-actions">
         <button class="crt-btn crt-btn-blue" id="btn-continue" ${!actions.continueLevel ? 'disabled' : ''}>
-          > CONTINUE_
+          CONTINUE
         </button>
         <button class="crt-btn" id="btn-cashout">
-          > CASH OUT_
+          CASH OUT
         </button>
       </div>
     `;
@@ -735,8 +774,8 @@ export function createCRTTerminalUI(container) {
       gameManager.doCashOut();
     });
     
-    headerRight.textContent = `ROCKS: ${game.moonRocks}`;
-    footer.textContent = 'SELECT ACTION';
+    headerRight.textContent = `${game.moonRocks}`;
+    footer.textContent = 'CHOOSE ACTION';
     
     // Victory animation
     gsap.fromTo(mainArea.querySelector('.crt-title'),
@@ -757,11 +796,11 @@ export function createCRTTerminalUI(container) {
       const disabled = !item.affordable ? 'disabled' : '';
       
       return `
-        <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${color}44;">
-          <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 5px ${orbColor};">
+        <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${color}66;">
+          <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 8px ${orbColor};">
             ${orbAscii}
           </div>
-          <div style="color: ${color}; text-shadow: 0 0 3px ${color}; font-size: 10px;">
+          <div style="color: ${color}; text-shadow: 0 0 5px ${color}; font-size: 16px;">
             ${desc}
           </div>
           <div class="crt-shop-item-price">${price} $</div>
@@ -770,13 +809,13 @@ export function createCRTTerminalUI(container) {
     }).join('');
     
     mainArea.innerHTML = `
-      <div class="crt-title crt-text" style="font-size: 20px;">
-        >> SHOP <<
+      <div class="crt-title crt-text" style="font-size: 32px;">
+        SHOP
       </div>
       
-      <div class="crt-text" style="text-align: center; margin-bottom: 8px;">
-        <span style="color: ${COLORS.magenta}; text-shadow: 0 0 5px ${COLORS.magenta};">
-          GLITCH CHIPS: ${shop?.glitchChips || 0}
+      <div class="crt-text" style="text-align: center; margin-bottom: 16px; font-size: 26px;">
+        <span style="color: ${COLORS.magenta}; text-shadow: 0 0 8px ${COLORS.magenta};">
+          CHIPS: ${shop?.glitchChips || 0}
         </span>
       </div>
       
@@ -784,9 +823,9 @@ export function createCRTTerminalUI(container) {
         ${itemsHtml}
       </div>
       
-      <div class="crt-actions" style="margin-top: 12px;">
+      <div class="crt-actions" style="margin-top: 16px;">
         <button class="crt-btn" id="btn-exit-shop">
-          > EXIT SHOP_
+          EXIT SHOP
         </button>
       </div>
     `;
@@ -810,8 +849,8 @@ export function createCRTTerminalUI(container) {
       gameManager.doExitShop();
     });
     
-    headerRight.textContent = `LVL:${game.level} R:${game.round}`;
-    footer.textContent = `ROCKS: ${game.moonRocks} | BUY ORBS FOR NEXT LEVEL`;
+    headerRight.textContent = `L${game.level} R${game.round}`;
+    footer.textContent = `ROCKS: ${game.moonRocks} | BUY ORBS`;
   }
   
   function renderGameOver(snapshot) {
@@ -819,10 +858,10 @@ export function createCRTTerminalUI(container) {
     
     mainArea.innerHTML = `
       <div class="crt-title crt-text" style="color: ${COLORS.warning};">
-        >> GAME OVER <<
+        GAME OVER
       </div>
       
-      <div class="crt-boot-text" style="text-align: center; margin: 16px 0;">
+      <div class="crt-boot-text" style="text-align: center; margin: 24px 0; font-size: 24px;">
 > FINAL REPORT
 ==================
 MOON ROCKS: ${finalScore?.finalMoonRocks || game.moonRocks}
@@ -834,7 +873,7 @@ ROUNDS: ${finalScore?.roundsCompleted || 0}/5
       
       <div class="crt-actions">
         <button class="crt-btn crt-btn-blue" id="btn-newgame">
-          > NEW GAME_
+          NEW GAME
         </button>
       </div>
     `;
@@ -846,8 +885,8 @@ ROUNDS: ${finalScore?.roundsCompleted || 0}/5
       showBootSequence();
     });
     
-    headerRight.textContent = 'GAME OVER';
-    footer.textContent = 'PRESS NEW GAME TO RETRY';
+    headerRight.textContent = 'END';
+    footer.textContent = 'TAP NEW GAME TO RETRY';
     
     // Game over animation
     gsap.fromTo(mainArea.querySelector('.crt-title'),
