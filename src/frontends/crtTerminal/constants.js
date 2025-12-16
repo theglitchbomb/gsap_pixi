@@ -122,13 +122,11 @@ export const TIMING = {
   scrambleDuration: 500,
   glitchDuration: 300,
   bombGlitchDuration: 800,  // Longer duration for more erratic bomb effect
-  orbRevealDuration: 400,   // Legacy - kept for compatibility
+  orbRevealDuration: 300,   // Duration of reveal animation
   flickerBaseDelay: 1.5,
   interferenceMinDelay: 3000,
   interferenceMaxDelay: 8000,
   noiseUpdateInterval: 100,
-  // Phased orb reveal timing
-  orbHiddenPause: 100,      // Brief pause after hidden orb appears
-  orbGlitchDuration: 500,   // Duration of glitch phase on orb
-  orbColorRevealDuration: 300, // Duration of color/icon reveal
+  // Orb reveal timing
+  orbHoldDuration: 1000,    // Hold black circle for 1 second before reveal
 };

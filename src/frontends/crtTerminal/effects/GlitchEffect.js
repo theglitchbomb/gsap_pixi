@@ -33,11 +33,10 @@ export function triggerBombGlitch(element, delay = 0) {
 }
 
 /**
- * Orchestrate the phased orb reveal animation
- * Phase 1: Hidden orb appears (black with white ring) - already rendered
- * Phase 2: Glitch effect on the orb (0.5s)
- * Phase 3: Reveal actual orb (color + icon transition)
- * Phase 4: If bomb, trigger screen shake with color distortion
+ * Orchestrate the orb reveal animation
+ * Phase 1: Show solid black circle (1 second hold)
+ * Phase 2: Reveal actual orb (color + icon)
+ * Phase 3: If bomb, trigger screen shake
  * 
  * @param {HTMLElement} container - Container element with the orb
  * @param {Object} orb - The orb object being revealed
@@ -46,7 +45,6 @@ export function triggerBombGlitch(element, delay = 0) {
 export function triggerOrbReveal(container, orb, onRevealComplete) {
   if (!container || !orb) return;
   
-  const orbDisplayArea = container.querySelector('.crt-orb-display-area[data-orb-type]');
   const orbCircular = container.querySelector('.crt-orb-circular');
   const orbIcon = container.querySelector('.crt-orb-icon');
   const orbValue = container.querySelector('.crt-orb-value');
@@ -57,53 +55,45 @@ export function triggerOrbReveal(container, orb, onRevealComplete) {
   const icon = ORB_ICONS[orb.type] || '';
   const desc = getOrbDescription(orb);
   
-  // Phase 2: Start glitch effect on orb (after brief pause for hidden orb to settle)
+  // Phase 1: Hold black circle for 1 second, then reveal
   setTimeout(() => {
-    orbCircular.classList.remove('crt-orb-hidden-reveal');
-    orbCircular.classList.add('crt-orb-glitching');
+    // Remove hidden state
+    orbCircular.classList.remove('crt-orb-hidden');
     
-    // Phase 3: After glitch, reveal the actual orb
+    // Update to actual orb color
+    orbCircular.style.setProperty('--orb-color', color);
+    
+    // Add reveal animation
+    orbCircular.classList.add('crt-orb-revealing');
+    
+    // Show icon
+    if (orbIcon) {
+      orbIcon.innerHTML = icon;
+      orbIcon.style.opacity = '1';
+    }
+    
+    // Show value text
+    if (orbValue) {
+      orbValue.textContent = desc;
+      orbValue.style.color = color;
+      orbValue.classList.remove('crt-orb-value-hidden');
+      orbValue.classList.add('crt-orb-value-revealing');
+    }
+    
+    // Phase 3: If bomb, trigger screen shake
+    if (orb.type === OrbType.BOMB) {
+      triggerBombGlitch(container, 100);
+    }
+    
+    // Cleanup and callback after reveal completes
     setTimeout(() => {
-      orbCircular.classList.remove('crt-orb-glitching');
-      orbCircular.classList.remove('crt-orb-hidden');
+      orbCircular.classList.remove('crt-orb-revealing');
+      if (orbValue) orbValue.classList.remove('crt-orb-value-revealing');
       
-      // Update colors
-      orbCircular.style.setProperty('--orb-color', color);
-      
-      // Add reveal animation
-      orbCircular.classList.add('crt-orb-revealing');
-      
-      // Reveal icon
-      if (orbIcon) {
-        orbIcon.innerHTML = icon;
-        orbIcon.classList.add('crt-orb-icon-revealing');
-      }
-      
-      // Reveal value text
-      if (orbValue) {
-        orbValue.textContent = desc;
-        orbValue.style.color = color;
-        orbValue.classList.remove('crt-orb-value-hidden');
-        orbValue.classList.add('crt-orb-value-revealing');
-      }
-      
-      // Phase 4: If bomb, trigger screen shake after color reveal starts
-      if (orb.type === OrbType.BOMB) {
-        triggerBombGlitch(container, TIMING.orbColorRevealDuration / 2);
-      }
-      
-      // Cleanup and callback after reveal completes
-      setTimeout(() => {
-        orbCircular.classList.remove('crt-orb-revealing');
-        if (orbIcon) orbIcon.classList.remove('crt-orb-icon-revealing');
-        if (orbValue) orbValue.classList.remove('crt-orb-value-revealing');
-        
-        if (onRevealComplete) onRevealComplete();
-      }, TIMING.orbColorRevealDuration);
-      
-    }, TIMING.orbGlitchDuration);
+      if (onRevealComplete) onRevealComplete();
+    }, TIMING.orbRevealDuration);
     
-  }, TIMING.orbHiddenPause);
+  }, TIMING.orbHoldDuration);
 }
 
 /**
