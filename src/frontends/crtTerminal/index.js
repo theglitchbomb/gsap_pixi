@@ -72,8 +72,9 @@ export function createCRTTerminalUI(container) {
     const bootScreen = renderBootScreen();
     elements.mainArea.innerHTML = bootScreen.html;
     
-    // Boot sequence now handles its own tap-to-start logic
-    // No skip behavior - user must wait for boot to complete and tap to begin
+    // Boot sequence handles skip internally:
+    // - First tap: skips animation, shows all text
+    // - Second tap: transitions to game
     await bootScreen.runSequence(elements.mainArea, {
       signal,
       onGlitch: triggerGlitch,
