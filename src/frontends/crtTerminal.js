@@ -47,16 +47,28 @@ const ORB_ASCII = {
   [OrbType.MOONROCKS]: '[MRK]',
 };
 
-// Orb colors
+// Orb colors - matching the reference screenshot
 const ORB_COLORS = {
-  [OrbType.POINT]: COLORS.accent,
-  [OrbType.BOMB]: COLORS.danger,
-  [OrbType.HEALTH]: COLORS.success,
-  [OrbType.MULTIPLIER]: COLORS.warning,
-  [OrbType.POINTS_PER_ANYORB]: COLORS.secondary,
-  [OrbType.POINTS_PER_BOMBPULLED]: COLORS.primary,
+  [OrbType.POINT]: '#00ff88',      // Green for points (like the sparkle orb)
+  [OrbType.BOMB]: '#ff6644',       // Orange-red for bombs
+  [OrbType.HEALTH]: '#ff44aa',     // Pink/magenta for health (heart)
+  [OrbType.MULTIPLIER]: '#00ddff', // Cyan/blue for multiplier (2x)
+  [OrbType.POINTS_PER_ANYORB]: '#aa66ff', // Purple for points per orb
+  [OrbType.POINTS_PER_BOMBPULLED]: '#ffdd00', // Yellow for points per bomb
   [OrbType.GLITCH_CHIPS]: COLORS.currency,
   [OrbType.MOONROCKS]: COLORS.moonrock,
+};
+
+// SVG icons for orbs (inner symbols) - matching the reference screenshot
+const ORB_ICONS = {
+  [OrbType.POINT]: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9 9H2l6 4.5-2 7.5 6-4.5 6 4.5-2-7.5 6-4.5h-7z"/><circle cx="12" cy="12" r="2"/></svg>`, // Sparkle/star
+  [OrbType.BOMB]: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="14" r="8"/><path d="M12 6V2M14 4l2-2M10 4l-2-2" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="9" cy="11" rx="2" ry="1.5" fill="rgba(255,255,255,0.3)"/></svg>`, // Bomb
+  [OrbType.HEALTH]: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`, // Heart
+  [OrbType.MULTIPLIER]: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="currentColor" stroke="none">2x</text></svg>`, // 2x text
+  [OrbType.POINTS_PER_ANYORB]: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,9 17,14 19,22 12,17 5,22 7,14 2,9 9,9"/></svg>`, // Hexagon/star shape
+  [OrbType.POINTS_PER_BOMBPULLED]: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="8" x2="8" y2="16" stroke="rgba(0,0,0,0.5)" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="16" stroke="rgba(0,0,0,0.5)" stroke-width="1.5"/><line x1="16" y1="8" x2="16" y2="16" stroke="rgba(0,0,0,0.5)" stroke-width="1.5"/><line x1="8" y1="10" x2="16" y2="10" stroke="rgba(0,0,0,0.5)" stroke-width="1.5"/><line x1="8" y1="14" x2="16" y2="14" stroke="rgba(0,0,0,0.5)" stroke-width="1.5"/></svg>`, // Circuit/chip pattern
+  [OrbType.GLITCH_CHIPS]: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="9" r="1.5"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/></svg>`, // Chip
+  [OrbType.MOONROCKS]: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="8" r="2" fill="rgba(0,0,0,0.3)"/><circle cx="15" cy="10" r="1.5" fill="rgba(0,0,0,0.3)"/><circle cx="10" cy="15" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="16" cy="15" r="1" fill="rgba(0,0,0,0.3)"/></svg>`, // Moon with craters
 };
 
 // Tier colors
@@ -767,9 +779,10 @@ export function createCRTTerminalUI(container) {
     }
     
     .crt-shop-item-orb {
-      font-size: ${FONT.lg};
-      margin-bottom: ${SPACE.xs};
-      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: ${SPACE.sm};
     }
     
     .crt-shop-item-desc {
@@ -1140,6 +1153,226 @@ export function createCRTTerminalUI(container) {
     .crt-last-orb-empty {
       color: ${COLORS.textMuted};
       font-size: ${FONT.sm};
+    }
+    
+    /* ===== CIRCULAR ORB DISPLAY ===== */
+    .crt-orb-circular {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .crt-orb-glow-outer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--orb-color)22 0%, transparent 70%);
+      filter: blur(15px);
+      animation: orbPulseOuter 2s ease-in-out infinite;
+    }
+    
+    .crt-orb-ring {
+      position: absolute;
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      border: 3px solid var(--orb-color);
+      box-shadow: 
+        0 0 20px var(--orb-color),
+        0 0 40px var(--orb-color)66,
+        inset 0 0 20px var(--orb-color)33;
+      animation: orbPulseRing 2s ease-in-out infinite;
+    }
+    
+    .crt-orb-inner {
+      position: absolute;
+      width: 70%;
+      height: 70%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--orb-color)44 0%, var(--orb-color)11 50%, transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .crt-orb-icon {
+      width: 45%;
+      height: 45%;
+      color: var(--orb-color);
+      filter: drop-shadow(0 0 8px var(--orb-color));
+    }
+    
+    .crt-orb-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    /* Particle effects */
+    .crt-orb-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    
+    .crt-orb-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--orb-color);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--orb-color);
+      animation: orbParticleFloat 3s ease-in-out infinite;
+    }
+    
+    .crt-orb-particle:nth-child(1) { top: 10%; left: 20%; animation-delay: 0s; }
+    .crt-orb-particle:nth-child(2) { top: 15%; right: 15%; animation-delay: 0.5s; }
+    .crt-orb-particle:nth-child(3) { bottom: 20%; left: 10%; animation-delay: 1s; }
+    .crt-orb-particle:nth-child(4) { bottom: 10%; right: 20%; animation-delay: 1.5s; }
+    .crt-orb-particle:nth-child(5) { top: 50%; left: 5%; animation-delay: 0.7s; }
+    .crt-orb-particle:nth-child(6) { top: 50%; right: 5%; animation-delay: 1.2s; }
+    
+    @keyframes orbPulseOuter {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.1); }
+    }
+    
+    @keyframes orbPulseRing {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+    
+    @keyframes orbParticleFloat {
+      0%, 100% { 
+        opacity: 0.4; 
+        transform: translate(0, 0) scale(0.8); 
+      }
+      25% { 
+        opacity: 1; 
+        transform: translate(5px, -8px) scale(1.2); 
+      }
+      50% { 
+        opacity: 0.6; 
+        transform: translate(-3px, -12px) scale(1); 
+      }
+      75% { 
+        opacity: 0.9; 
+        transform: translate(8px, -5px) scale(1.1); 
+      }
+    }
+    
+    /* Orb reveal animation */
+    .crt-orb-reveal {
+      animation: orbReveal 0.4s ease-out;
+    }
+    
+    @keyframes orbReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+        filter: brightness(3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+        filter: brightness(1.5);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1);
+      }
+    }
+    
+    /* Bomb shake effect */
+    .crt-orb-shake {
+      animation: orbShake 0.5s ease-out;
+    }
+    
+    @keyframes orbShake {
+      0%, 100% { transform: translateX(0); }
+      10% { transform: translateX(-8px) rotate(-3deg); }
+      20% { transform: translateX(8px) rotate(3deg); }
+      30% { transform: translateX(-6px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      50% { transform: translateX(-4px) rotate(-1deg); }
+      60% { transform: translateX(4px) rotate(1deg); }
+      70% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+    
+    /* Orb display container */
+    .crt-orb-display-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      margin: ${SPACE.sm} 0;
+    }
+    
+    .crt-orb-value {
+      font-size: ${FONT.lg};
+      margin-top: ${SPACE.sm};
+      text-shadow: 0 0 10px currentColor;
+      letter-spacing: 2px;
+    }
+    
+    /* Small orbs for recent history */
+    .crt-orb-small {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    
+    .crt-orb-small-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--orb-color);
+      box-shadow: 
+        0 0 8px var(--orb-color),
+        inset 0 0 8px var(--orb-color)33;
+      background: radial-gradient(circle at 30% 30%, var(--orb-color)22 0%, transparent 60%);
+    }
+    
+    .crt-orb-small-icon {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      color: var(--orb-color);
+      filter: drop-shadow(0 0 4px var(--orb-color));
+    }
+    
+    .crt-orb-small-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    /* Bag contents with small orbs */
+    .crt-bag-orb-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      background: ${COLORS.bgDark};
+      border-radius: 4px;
+      border: 1px solid var(--orb-color)44;
+    }
+    
+    .crt-bag-orb-count {
+      font-size: ${FONT.sm};
+      color: var(--orb-color);
+      text-shadow: 0 0 4px var(--orb-color);
     }
     
     /* ===== BAG CONTENTS ===== */
@@ -1566,6 +1799,57 @@ export function createCRTTerminalUI(container) {
     }
   }
   
+  /**
+   * Render a circular glowing orb with icon
+   * @param {Object} orb - The orb object with type and value
+   * @param {boolean} isNew - Whether this is a freshly drawn orb (triggers animation)
+   * @returns {string} HTML for the circular orb
+   */
+  function renderCircularOrb(orb, isNew = false) {
+    const color = ORB_COLORS[orb.type];
+    const icon = ORB_ICONS[orb.type] || '';
+    const desc = getOrbDescription(orb);
+    const isBomb = orb.type === OrbType.BOMB;
+    const animClass = isNew ? (isBomb ? 'crt-orb-reveal crt-orb-shake' : 'crt-orb-reveal') : '';
+    
+    return `
+      <div class="crt-orb-display-area">
+        <div class="crt-orb-circular ${animClass}" style="--orb-color: ${color};">
+          <div class="crt-orb-glow-outer"></div>
+          <div class="crt-orb-ring"></div>
+          <div class="crt-orb-inner"></div>
+          <div class="crt-orb-icon">${icon}</div>
+          <div class="crt-orb-particles">
+            <div class="crt-orb-particle"></div>
+            <div class="crt-orb-particle"></div>
+            <div class="crt-orb-particle"></div>
+            <div class="crt-orb-particle"></div>
+            <div class="crt-orb-particle"></div>
+            <div class="crt-orb-particle"></div>
+          </div>
+        </div>
+        <div class="crt-orb-value" style="color: ${color};">${desc}</div>
+      </div>
+    `;
+  }
+  
+  /**
+   * Render a small orb for recent history display
+   * @param {Object} orb - The orb object
+   * @returns {string} HTML for small orb
+   */
+  function renderSmallOrb(orb) {
+    const color = ORB_COLORS[orb.type];
+    const icon = ORB_ICONS[orb.type] || '';
+    
+    return `
+      <div class="crt-orb-small" style="--orb-color: ${color};">
+        <div class="crt-orb-small-ring"></div>
+        <div class="crt-orb-small-icon">${icon}</div>
+      </div>
+    `;
+  }
+  
   function renderRoundStart(snapshot) {
     const { game, actions } = snapshot;
     const nextRound = game.round + 1;
@@ -1617,36 +1901,44 @@ export function createCRTTerminalUI(container) {
   function renderLevelActive(snapshot) {
     const { game, level, actions, lastDrawnOrb, lastOutcome, drawnOrbsHistory } = snapshot;
     
-    // Build recent orbs display (last 5)
+    // Build recent orbs display (last 5) using small circular orbs
     const recentOrbs = (drawnOrbsHistory || []).slice(-5);
     const recentOrbsHtml = recentOrbs.length > 0 
-      ? recentOrbs.map(orb => {
-          const color = ORB_COLORS[orb.type];
-          const ascii = ORB_ASCII[orb.type];
-          return `<span class="crt-recent-orb" style="color: ${color}; text-shadow: 0 0 10px ${color};">${ascii}</span>`;
-        }).join('')
+      ? recentOrbs.map(orb => renderSmallOrb(orb)).join('')
       : `<span style="color: ${COLORS.textMuted};">EMPTY</span>`;
     
-    // Build last drawn orb display
+    // Build last drawn orb display using circular orb
     let lastOrbHtml = '';
     if (lastDrawnOrb) {
-      const color = ORB_COLORS[lastDrawnOrb.type];
-      const ascii = ORB_ASCII[lastDrawnOrb.type];
-      const desc = getOrbDescription(lastDrawnOrb);
-      const extraClass = lastDrawnOrb.type === OrbType.BOMB ? 'crt-warning' : '';
-      lastOrbHtml = `<span style="color: ${color}; text-shadow: 0 0 15px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
+      lastOrbHtml = renderCircularOrb(lastDrawnOrb, true);
     } else {
-      lastOrbHtml = `<span class="crt-last-orb-empty">> AWAITING_DRAW</span>`;
+      lastOrbHtml = `
+        <div class="crt-orb-display-area">
+          <div class="crt-orb-circular" style="--orb-color: ${COLORS.textMuted}; opacity: 0.3;">
+            <div class="crt-orb-ring"></div>
+            <div class="crt-orb-inner"></div>
+          </div>
+          <div class="crt-orb-value" style="color: ${COLORS.textMuted};">AWAITING DRAW</div>
+        </div>
+      `;
     }
     
-    // Build bag contents display
+    // Build bag contents display with small orbs
     const bagContents = level?.bagContents || {};
     const bagItemsHtml = Object.entries(bagContents)
       .filter(([_, count]) => count > 0)
       .map(([type, count]) => {
         const color = ORB_COLORS[type];
-        const ascii = ORB_ASCII[type];
-        return `<span class="crt-bag-item"><span style="color: ${color}; text-shadow: 0 0 6px ${color};">${ascii}</span><span class="crt-bag-count">x${count}</span></span>`;
+        const icon = ORB_ICONS[type] || '';
+        return `
+          <div class="crt-bag-orb-item" style="--orb-color: ${color};">
+            <div class="crt-orb-small" style="--orb-color: ${color}; width: 24px; height: 24px;">
+              <div class="crt-orb-small-ring"></div>
+              <div class="crt-orb-small-icon" style="width: 12px; height: 12px;">${icon}</div>
+            </div>
+            <span class="crt-bag-orb-count">x${count}</span>
+          </div>
+        `;
       }).join('');
     
     mainArea.innerHTML = `
@@ -1667,7 +1959,7 @@ export function createCRTTerminalUI(container) {
         </div>
       </div>
       
-      <!-- Recent Orbs Row -->
+      <!-- Recent Orbs Row with circular orbs -->
       <div class="crt-recent-row">
         <span class="crt-recent-label">LOG:</span>
         <div class="crt-recent-orbs">
@@ -1675,10 +1967,8 @@ export function createCRTTerminalUI(container) {
         </div>
       </div>
       
-      <!-- Last Drawn Orb Display -->
-      <div class="crt-last-orb">
-        ${lastOrbHtml}
-      </div>
+      <!-- Last Drawn Orb Display - Circular Orb -->
+      ${lastOrbHtml}
       
       <!-- Central Pull Button Area -->
       <div class="crt-pull-area">
@@ -1691,7 +1981,7 @@ export function createCRTTerminalUI(container) {
         </button>
       </div>
       
-      <!-- Bag Contents -->
+      <!-- Bag Contents with small circular orbs -->
       <div class="crt-bag-contents">
         ${bagItemsHtml || `<span style="color: ${COLORS.textMuted};">BAG_EMPTY</span>`}
       </div>
@@ -1718,17 +2008,9 @@ export function createCRTTerminalUI(container) {
     
     // Animate last orb reveal with glitch
     if (lastDrawnOrb) {
-      const orbEl = mainArea.querySelector('.crt-last-orb span');
-      if (orbEl) {
-        gsap.fromTo(orbEl, 
-          { opacity: 0, y: -10 },
-          { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }
-        );
-        
-        // Extra glitch for bombs
-        if (lastDrawnOrb.type === OrbType.BOMB) {
-          triggerGlitch(mainArea);
-        }
+      // Extra glitch for bombs
+      if (lastDrawnOrb.type === OrbType.BOMB) {
+        triggerGlitch(mainArea);
       }
       
       // Scramble the score
@@ -1841,16 +2123,19 @@ export function createCRTTerminalUI(container) {
       itemsHtml += `<div class="crt-shop-tier-header" style="grid-column: 1 / -1; color: ${tierColor}; border-color: ${tierColor}44;">> ${tierNames[tier]}</div>`;
       
       tierItems.forEach(item => {
-        const orbAscii = ORB_ASCII[item.orb.type];
         const orbColor = ORB_COLORS[item.orb.type];
+        const orbIcon = ORB_ICONS[item.orb.type] || '';
         const desc = getOrbDescription(item.orb);
         const price = item.currentPrice || item.currentCost;
         const disabled = !item.affordable ? 'disabled' : '';
         
         itemsHtml += `
           <div class="crt-shop-item ${disabled}" data-item-id="${item.id}" style="border-color: ${tierColor}55; color: ${tierColor};">
-            <div class="crt-shop-item-orb" style="color: ${orbColor}; text-shadow: 0 0 10px ${orbColor};">
-              ${orbAscii}
+            <div class="crt-shop-item-orb">
+              <div class="crt-orb-small" style="--orb-color: ${orbColor}; width: 40px; height: 40px;">
+                <div class="crt-orb-small-ring"></div>
+                <div class="crt-orb-small-icon" style="width: 20px; height: 20px;">${orbIcon}</div>
+              </div>
             </div>
             <div class="crt-shop-item-desc" style="color: ${orbColor};">
               ${desc}
