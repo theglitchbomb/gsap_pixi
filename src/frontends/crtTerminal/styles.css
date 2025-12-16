@@ -944,13 +944,13 @@
 
 /* ===== PULL BUTTON AREA ===== */
 .crt-pull-area {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   width: 100%;
-  padding: 12px 0;
+  padding: 12px 0 24px 0;
+  flex-shrink: 0;
 }
 
 /* PULL BUTTON - NO SIZE CHANGE on press */
@@ -1058,6 +1058,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Large orb variant for main display */
+.crt-orb-circular.crt-orb-large {
+  width: 280px;
+  height: 280px;
+}
+
+.crt-orb-large .crt-orb-ring {
+  border-width: 5px;
+}
+
+.crt-orb-large .crt-orb-particle {
+  width: 8px;
+  height: 8px;
 }
 
 .crt-orb-glow-outer {
@@ -1210,11 +1225,24 @@
   margin: 8px 0;
 }
 
+/* Large orb display area - centered in view */
+.crt-orb-display-area.crt-orb-display-large {
+  flex: 1;
+  min-height: 320px;
+  margin: 0;
+}
+
 .crt-orb-value {
   font-size: 22px;
   margin-top: 8px;
   text-shadow: 0 0 10px currentColor;
   letter-spacing: 2px;
+}
+
+/* Large orb value text */
+.crt-orb-display-large .crt-orb-value {
+  font-size: 32px;
+  margin-top: 16px;
 }
 
 /* Small orbs for recent history */

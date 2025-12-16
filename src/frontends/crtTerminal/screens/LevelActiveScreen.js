@@ -21,12 +21,12 @@ export function renderLevelActiveScreen(snapshot) {
     ? recentOrbs.map(orb => renderSmallOrb(orb)).join('')
     : `<span style="color: ${COLORS.textMuted};">EMPTY</span>`;
   
-  // Build last drawn orb display using circular orb
+  // Build last drawn orb display using large circular orb
   let lastOrbHtml = '';
   if (lastDrawnOrb) {
-    lastOrbHtml = renderCircularOrb(lastDrawnOrb, { isNew: true });
+    lastOrbHtml = renderCircularOrb(lastDrawnOrb, { isNew: true, large: true });
   } else {
-    lastOrbHtml = renderEmptyOrb('AWAITING DRAW');
+    lastOrbHtml = renderEmptyOrb('AWAITING DRAW', { large: true });
   }
   
   // Build bag contents display with small orbs
