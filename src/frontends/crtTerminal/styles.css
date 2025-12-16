@@ -234,9 +234,81 @@
   animation: heavyGlitch 0.3s ease-out;
 }
 
-/* Longer heavy glitch for bomb orb screen shake */
+/* Longer heavy glitch for bomb orb screen shake - more erratic and pronounced */
 .heavy-glitch-long {
-  animation: heavyGlitch 0.5s ease-out;
+  animation: bombGlitch 0.8s ease-out;
+}
+
+/* Erratic bomb glitch animation - more intense screen distortion */
+@keyframes bombGlitch {
+  0% { 
+    transform: translate(0) skewX(0deg) scale(1);
+    filter: none;
+  }
+  5% {
+    transform: translate(-8px, 3px) skewX(-5deg) scale(1.02);
+    filter: hue-rotate(90deg) saturate(2) brightness(1.3);
+  }
+  10% {
+    transform: translate(10px, -4px) skewX(8deg) scale(0.98);
+    filter: hue-rotate(-120deg) contrast(1.5);
+  }
+  15% {
+    transform: translate(-5px, -2px) skewX(-3deg) scale(1.01);
+    filter: invert(0.1) hue-rotate(45deg);
+  }
+  20% {
+    transform: translate(12px, 5px) skewX(6deg) scale(1.03);
+    filter: hue-rotate(180deg) saturate(3);
+  }
+  25% {
+    transform: translate(-15px, -3px) skewX(-10deg) scale(0.97);
+    filter: brightness(1.5) hue-rotate(-90deg);
+  }
+  30% {
+    transform: translate(8px, 2px) skewX(4deg) scale(1);
+    filter: contrast(2) saturate(0.5);
+  }
+  35% {
+    transform: translate(-4px, 6px) skewX(-6deg) scale(1.02);
+    filter: hue-rotate(270deg) brightness(0.8);
+  }
+  40% {
+    transform: translate(6px, -5px) skewX(3deg) scale(0.99);
+    filter: invert(0.15) saturate(2);
+  }
+  45% {
+    transform: translate(-10px, 1px) skewX(-4deg) scale(1.01);
+    filter: hue-rotate(-45deg) contrast(1.3);
+  }
+  50% {
+    transform: translate(5px, -2px) skewX(2deg) scale(1);
+    filter: brightness(1.2) hue-rotate(60deg);
+  }
+  55% {
+    transform: translate(-6px, 3px) skewX(-2deg) scale(1.01);
+    filter: saturate(1.5) hue-rotate(-30deg);
+  }
+  60% {
+    transform: translate(4px, -1px) skewX(1deg) scale(0.99);
+    filter: contrast(1.2);
+  }
+  70% {
+    transform: translate(-3px, 2px) skewX(-1deg) scale(1);
+    filter: hue-rotate(20deg);
+  }
+  80% {
+    transform: translate(2px, -1px) skewX(0deg) scale(1);
+    filter: brightness(1.1);
+  }
+  90% {
+    transform: translate(-1px, 0) skewX(0deg) scale(1);
+    filter: none;
+  }
+  100% { 
+    transform: translate(0) skewX(0deg) scale(1);
+    filter: none;
+  }
 }
 
 /* Interference line that occasionally appears */

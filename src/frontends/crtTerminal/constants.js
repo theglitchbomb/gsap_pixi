@@ -121,7 +121,7 @@ export const TIMING = {
   bootCharSpeed: 8,
   scrambleDuration: 500,
   glitchDuration: 300,
-  bombGlitchDuration: 500,
+  bombGlitchDuration: 800,  // Longer duration for more erratic bomb effect
   orbRevealDuration: 400,
   flickerBaseDelay: 1.5,
   interferenceMinDelay: 3000,
