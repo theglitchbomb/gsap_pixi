@@ -421,6 +421,7 @@ export function createCRTTerminalUI(container) {
   
   // Boot sequence
   let booted = false;
+  let bootAbortController = null;
   
   function startCRTEffects(flickerEl) {
     // Random flicker effect
@@ -452,10 +453,9 @@ export function createCRTTerminalUI(container) {
     });
   }
   
-  function typeText(element, text, speed = 20) {
+  function typeLine(element, text, speed = 20) {
     return new Promise(resolve => {
       let i = 0;
-      element.textContent = '';
       const interval = setInterval(() => {
         if (i < text.length) {
           element.textContent += text[i];
@@ -468,9 +468,25 @@ export function createCRTTerminalUI(container) {
     });
   }
   
+  function skipBoot() {
+    if (booted) return;
+    if (bootAbortController) {
+      bootAbortController.abort();
+    }
+    booted = true;
+    render(gameManager.getSnapshot());
+  }
+  
   async function showBootSequence() {
-    mainArea.innerHTML = '<div class="crt-boot-text"></div>';
+    bootAbortController = new AbortController();
+    const signal = bootAbortController.signal;
+    
+    mainArea.innerHTML = '<div class="crt-boot-text"></div><div class="crt-skip-hint" style="position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 12px; color: #00ffaa66;">[ CLICK TO SKIP ]</div>';
     const bootText = mainArea.querySelector('.crt-boot-text');
+    
+    // Add click listener to skip
+    const clickHandler = () => skipBoot();
+    crtContainer.addEventListener('click', clickHandler, { once: true });
     
     const lines = [
       '> INITIALIZING SYSTEM...',
@@ -482,14 +498,37 @@ export function createCRTTerminalUI(container) {
       '> READY_',
     ];
     
-    for (const line of lines) {
-      await typeText(bootText, bootText.textContent + line + '\n', 15);
-      await new Promise(r => setTimeout(r, 100));
+    try {
+      for (const line of lines) {
+        if (signal.aborted) return;
+        await typeLine(bootText, line, 15);
+        if (signal.aborted) return;
+        bootText.textContent += '\n';
+        await new Promise((r, reject) => {
+          const timeout = setTimeout(r, 100);
+          signal.addEventListener('abort', () => {
+            clearTimeout(timeout);
+            reject(new Error('aborted'));
+          }, { once: true });
+        });
+      }
+      
+      if (signal.aborted) return;
+      await new Promise((r, reject) => {
+        const timeout = setTimeout(r, 500);
+        signal.addEventListener('abort', () => {
+          clearTimeout(timeout);
+          reject(new Error('aborted'));
+        }, { once: true });
+      });
+      
+      booted = true;
+      crtContainer.removeEventListener('click', clickHandler);
+      render(gameManager.getSnapshot());
+    } catch (e) {
+      // Aborted - skip handled elsewhere
+      crtContainer.removeEventListener('click', clickHandler);
     }
-    
-    await new Promise(r => setTimeout(r, 500));
-    booted = true;
-    render(gameManager.getSnapshot());
   }
   
   function renderHealth(health, max) {
