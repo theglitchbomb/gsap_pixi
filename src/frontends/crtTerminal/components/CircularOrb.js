@@ -10,20 +10,25 @@ import { getOrbDescription } from '../utils.js';
  * @param {Object} options - Render options
  * @param {boolean} options.isNew - Whether this is a freshly drawn orb (triggers animation)
  * @param {boolean} options.large - Whether to render at 3x size (for main display)
+ * @param {boolean} options.hidden - Whether to render as hidden orb (black with white ring, no icon)
  * @returns {string} HTML string for the circular orb
  */
 export function renderCircularOrb(orb, options = {}) {
-  const { isNew = false, large = false } = options;
-  const color = ORB_COLORS[orb.type];
-  const icon = ORB_ICONS[orb.type] || '';
-  const desc = getOrbDescription(orb);
-  const animClass = isNew ? 'crt-orb-reveal' : '';
+  const { isNew = false, large = false, hidden = false } = options;
+  const color = hidden ? '#ffffff' : ORB_COLORS[orb.type];
+  const icon = hidden ? '' : (ORB_ICONS[orb.type] || '');
+  const desc = hidden ? '???' : getOrbDescription(orb);
+  const animClass = isNew ? (hidden ? 'crt-orb-hidden-reveal' : 'crt-orb-reveal') : '';
   const sizeClass = large ? 'crt-orb-large' : '';
   const areaClass = large ? 'crt-orb-display-large' : '';
+  const hiddenClass = hidden ? 'crt-orb-hidden' : '';
+  
+  // Store orb data for reveal animation
+  const dataAttrs = hidden ? `data-orb-type="${orb.type}" data-orb-value="${orb.value || ''}"` : '';
   
   return `
-    <div class="crt-orb-display-area ${areaClass}">
-      <div class="crt-orb-circular ${sizeClass} ${animClass}" style="--orb-color: ${color};">
+    <div class="crt-orb-display-area ${areaClass}" ${dataAttrs}>
+      <div class="crt-orb-circular ${sizeClass} ${animClass} ${hiddenClass}" style="--orb-color: ${color}; --reveal-color: ${ORB_COLORS[orb.type]};">
         <div class="crt-orb-glow-outer"></div>
         <div class="crt-orb-ring"></div>
         <div class="crt-orb-inner"></div>
@@ -37,7 +42,7 @@ export function renderCircularOrb(orb, options = {}) {
           <div class="crt-orb-particle"></div>
         </div>
       </div>
-      <div class="crt-orb-value" style="color: ${color};">${desc}</div>
+      <div class="crt-orb-value ${hidden ? 'crt-orb-value-hidden' : ''}" style="color: ${color};" data-reveal-color="${ORB_COLORS[orb.type]}" data-reveal-text="${getOrbDescription(orb)}">${desc}</div>
     </div>
   `;
 }

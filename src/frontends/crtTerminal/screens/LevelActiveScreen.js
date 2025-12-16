@@ -5,7 +5,7 @@ import { OrbType } from '../../../gameStateManager.js';
 import { COLORS } from '../constants.js';
 import { renderCircularOrb, renderEmptyOrb } from '../components/CircularOrb.js';
 import { renderSmallOrb, renderBagOrb } from '../components/SmallOrb.js';
-import { scrambleNumber, triggerBombGlitch } from '../effects/index.js';
+import { scrambleNumber, triggerOrbReveal } from '../effects/index.js';
 
 /**
  * Render the level active screen
@@ -22,9 +22,11 @@ export function renderLevelActiveScreen(snapshot) {
     : `<span style="color: ${COLORS.textMuted};">EMPTY</span>`;
   
   // Build last drawn orb display using large circular orb
+  // If there's a newly drawn orb, render it in hidden state first for reveal animation
   let lastOrbHtml = '';
   if (lastDrawnOrb) {
-    lastOrbHtml = renderCircularOrb(lastDrawnOrb, { isNew: true, large: true });
+    // Render as hidden orb - the reveal animation will transition it
+    lastOrbHtml = renderCircularOrb(lastDrawnOrb, { isNew: true, large: true, hidden: true });
   } else {
     lastOrbHtml = renderEmptyOrb('AWAITING DRAW', { large: true });
   }
@@ -99,15 +101,17 @@ export function renderLevelActiveScreen(snapshot) {
       }
     });
     
-    // Animate last orb reveal with glitch
+    // Animate last orb reveal with phased animation
     if (lastDrawnOrb) {
-      // Extra screen shake for bombs (delayed until after orb reveal animation)
-      if (lastDrawnOrb.type === OrbType.BOMB) {
-        triggerBombGlitch(container);
-      }
-      
-      // Scramble the score
-      scrambleNumber(container.querySelector('#score-display'), level?.points || 0, 300);
+      // Trigger the phased orb reveal animation
+      // Phase 1: Hidden orb (black/white) - already rendered
+      // Phase 2: Glitch effect on orb
+      // Phase 3: Reveal actual orb (color + icon)
+      // Phase 4: If bomb, screen shake (handled inside triggerOrbReveal)
+      triggerOrbReveal(container, lastDrawnOrb, () => {
+        // Scramble the score after reveal completes
+        scrambleNumber(container.querySelector('#score-display'), level?.points || 0, 300);
+      });
     }
   }
   

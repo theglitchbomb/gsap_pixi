@@ -3,4 +3,4 @@
 export { createFlickerEffect } from './FlickerEffect.js';
 export { createInterferenceEffect } from './InterferenceEffect.js';
 export { createNoiseEffect } from './NoiseEffect.js';
-export { triggerGlitch, triggerBombGlitch, scrambleNumber, typeLine } from './GlitchEffect.js';
+export { triggerGlitch, triggerBombGlitch, triggerOrbReveal, scrambleNumber, typeLine } from './GlitchEffect.js';
