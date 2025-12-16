@@ -26,6 +26,7 @@ export function renderBootScreen() {
    */
   async function runSequence(container, { signal, onGlitch, onComplete }) {
     const bootText = container.querySelector('.crt-boot-text');
+    const skipHint = container.querySelector('.crt-skip-hint');
     if (!bootText) return;
     
     try {
@@ -54,13 +55,42 @@ export function renderBootScreen() {
       
       if (signal.aborted) return;
       
-      // Final dramatic pause with heavy glitch
+      // Final dramatic glitch
       onGlitch(container.closest('.crt-screen'));
       
+      // Add "touch to start" prompt
       await new Promise((resolve, reject) => {
-        const timeout = setTimeout(resolve, 600);
+        const timeout = setTimeout(resolve, 400);
         signal.addEventListener('abort', () => {
           clearTimeout(timeout);
+          reject(new Error('aborted'));
+        }, { once: true });
+      });
+      
+      if (signal.aborted) return;
+      
+      // Type the touch to start line
+      bootText.textContent += '\n';
+      await typeLine(bootText, '> TOUCH TO START_', TIMING.bootCharSpeed);
+      
+      if (signal.aborted) return;
+      
+      // Update hint text and wait for user tap
+      if (skipHint) {
+        skipHint.textContent = '[ TAP TO BEGIN ]';
+      }
+      
+      // Wait for user to tap/click to continue
+      await new Promise((resolve, reject) => {
+        const handleTap = () => {
+          onGlitch(container.closest('.crt-screen'));
+          resolve();
+        };
+        
+        container.closest('.crt-container').addEventListener('click', handleTap, { once: true });
+        
+        signal.addEventListener('abort', () => {
+          container.closest('.crt-container').removeEventListener('click', handleTap);
           reject(new Error('aborted'));
         }, { once: true });
       });

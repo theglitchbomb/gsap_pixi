@@ -63,18 +63,6 @@ export function createCRTTerminalUI(container) {
   effects.forEach(e => e.start());
   
   /**
-   * Skip the boot sequence
-   */
-  function skipBoot() {
-    if (booted) return;
-    if (bootAbortController) {
-      bootAbortController.abort();
-    }
-    booted = true;
-    render(gameManager.getSnapshot());
-  }
-  
-  /**
    * Show the boot sequence animation
    */
   async function showBootSequence() {
@@ -84,22 +72,16 @@ export function createCRTTerminalUI(container) {
     const bootScreen = renderBootScreen();
     elements.mainArea.innerHTML = bootScreen.html;
     
-    // Add click listener to skip
-    const clickHandler = () => skipBoot();
-    crtContainer.addEventListener('click', clickHandler, { once: true });
-    
+    // Boot sequence now handles its own tap-to-start logic
+    // No skip behavior - user must wait for boot to complete and tap to begin
     await bootScreen.runSequence(elements.mainArea, {
       signal,
       onGlitch: triggerGlitch,
       onComplete: () => {
         booted = true;
-        crtContainer.removeEventListener('click', clickHandler);
         render(gameManager.getSnapshot());
       },
     });
-    
-    // Clean up click handler if sequence completed normally
-    crtContainer.removeEventListener('click', clickHandler);
   }
   
   /**
