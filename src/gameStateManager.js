@@ -21,6 +21,8 @@ import {
   OutcomeStatus,
   MILESTONES,
   MAX_HEALTH,
+  MAX_ROUND,
+  LEVEL_COSTS,
   SHOP_ITEMS,
   ShopTier,
 } from './index.js';
@@ -31,6 +33,7 @@ class GameStateManager {
     this.subscribers = new Set();
     this.lastDrawnOrb = null;
     this.lastOutcome = null;
+    this.drawnOrbsHistory = []; // Track recently drawn orbs for this level
   }
 
   // Subscribe to state changes
@@ -57,6 +60,7 @@ class GameStateManager {
       finalScore: isGameOver(this.state) ? getFinalScore(this.state) : null,
       lastDrawnOrb: this.lastDrawnOrb,
       lastOutcome: this.lastOutcome,
+      drawnOrbsHistory: [...this.drawnOrbsHistory], // Copy to prevent mutation
     };
   }
 
@@ -65,6 +69,7 @@ class GameStateManager {
     const result = startRound(this.state);
     this.lastDrawnOrb = null;
     this.lastOutcome = null;
+    this.drawnOrbsHistory = []; // Reset history for new level
     this.notify();
     return result;
   }
@@ -74,6 +79,7 @@ class GameStateManager {
     if (result.success) {
       this.lastDrawnOrb = result.orb;
       this.lastOutcome = result.outcome;
+      this.drawnOrbsHistory.push(result.orb); // Add to history
     }
     this.notify();
     return result;
@@ -105,6 +111,7 @@ class GameStateManager {
     const result = exitShop(this.state);
     this.lastDrawnOrb = null;
     this.lastOutcome = null;
+    this.drawnOrbsHistory = []; // Reset history for new level
     this.notify();
     return result;
   }
@@ -113,7 +120,35 @@ class GameStateManager {
     this.state = newGame();
     this.lastDrawnOrb = null;
     this.lastOutcome = null;
+    this.drawnOrbsHistory = [];
     this.notify();
+  }
+
+  doForfeitLevel() {
+    // Forfeit current level - treat as round loss
+    // Only valid during LEVEL_ACTIVE phase
+    if (this.state.phase !== Phase.LEVEL_ACTIVE) {
+      return { success: false, error: 'Invalid phase for forfeit' };
+    }
+
+    // Record stats
+    const roundNet = this.state.moonRocks - this.state.roundStartMoonRocks;
+    this.state.stats.bestRoundNet = Math.max(this.state.stats.bestRoundNet, roundNet);
+    this.state.stats.roundsCompleted += 1;
+
+    // Determine next phase
+    if (this.state.round >= MAX_ROUND || this.state.moonRocks < LEVEL_COSTS[0]) {
+      this.state.phase = Phase.GAME_OVER;
+    } else {
+      this.state.phase = Phase.ROUND_START;
+    }
+
+    this.lastDrawnOrb = null;
+    this.lastOutcome = null;
+    this.drawnOrbsHistory = [];
+    this.notify();
+    
+    return { success: true, forfeit: true };
   }
 }
 

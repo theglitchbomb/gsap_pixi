@@ -426,6 +426,214 @@ export function createCRTTerminalUI(container) {
       font-size: 20px;
       color: ${COLORS.terminalGreen}66;
     }
+    
+    /* Level Active - New Layout Styles */
+    .crt-level-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    
+    .crt-top-btn {
+      font-family: 'VT323', 'Courier New', monospace;
+      background: transparent;
+      border: 2px solid ${COLORS.terminalGreen};
+      color: ${COLORS.terminalGreen};
+      padding: 12px 16px;
+      font-size: 20px;
+      cursor: pointer;
+      text-shadow: 0 0 5px ${COLORS.terminalGreen};
+      box-shadow: 0 0 10px ${COLORS.terminalGreen}33;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 80px;
+    }
+    
+    .crt-top-btn:active {
+      background: ${COLORS.terminalGreen}22;
+    }
+    
+    .crt-score-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid ${COLORS.terminalGreen}44;
+      padding: 8px 16px;
+      background: ${COLORS.darkGreenBg}88;
+    }
+    
+    .crt-score-main {
+      font-size: 48px;
+      color: ${COLORS.terminalGreen};
+      text-shadow: 0 0 15px ${COLORS.terminalGreen};
+      line-height: 1;
+    }
+    
+    .crt-score-goal {
+      font-size: 18px;
+      color: ${COLORS.bluePhosphor};
+      text-shadow: 0 0 5px ${COLORS.bluePhosphor};
+    }
+    
+    .crt-mult-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid ${COLORS.yellow};
+      padding: 8px 16px;
+      min-width: 70px;
+      background: ${COLORS.darkGreenBg}88;
+    }
+    
+    .crt-mult-value {
+      font-size: 36px;
+      color: ${COLORS.yellow};
+      text-shadow: 0 0 10px ${COLORS.yellow};
+      line-height: 1;
+    }
+    
+    .crt-mult-label {
+      font-size: 14px;
+      color: ${COLORS.yellow}aa;
+    }
+    
+    .crt-recent-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid ${COLORS.terminalGreen}33;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    
+    .crt-recent-label {
+      font-size: 16px;
+      color: ${COLORS.bluePhosphor};
+      text-shadow: 0 0 3px ${COLORS.bluePhosphor};
+      flex-shrink: 0;
+    }
+    
+    .crt-recent-orbs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    
+    .crt-recent-orb {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    
+    .crt-pull-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    
+    .crt-pull-btn {
+      font-family: 'VT323', 'Courier New', monospace;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, ${COLORS.darkBlue}, ${COLORS.darkGreenBg});
+      border: 4px solid ${COLORS.terminalGreen};
+      color: ${COLORS.terminalGreen};
+      font-size: 32px;
+      cursor: pointer;
+      text-shadow: 0 0 10px ${COLORS.terminalGreen};
+      box-shadow: 
+        0 0 30px ${COLORS.terminalGreen}44,
+        inset 0 0 30px ${COLORS.terminalGreen}22,
+        0 8px 20px rgba(0,0,0,0.5);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    
+    .crt-pull-btn:active {
+      transform: scale(0.95);
+      box-shadow: 
+        0 0 40px ${COLORS.terminalGreen}66,
+        inset 0 0 40px ${COLORS.terminalGreen}33,
+        0 4px 10px rgba(0,0,0,0.3);
+    }
+    
+    .crt-pull-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    
+    .crt-pull-text {
+      font-size: 36px;
+      font-weight: bold;
+    }
+    
+    .crt-pull-stats {
+      font-size: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    
+    .crt-pull-orb-count {
+      color: ${COLORS.cyan};
+      text-shadow: 0 0 5px ${COLORS.cyan};
+    }
+    
+    .crt-pull-health {
+      color: ${COLORS.brightGreen};
+      text-shadow: 0 0 5px ${COLORS.brightGreen};
+    }
+    
+    .crt-last-orb {
+      font-size: 42px;
+      margin: 16px 0;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .crt-bag-contents {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid ${COLORS.terminalGreen}33;
+      margin-top: 16px;
+    }
+    
+    .crt-bag-item {
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .crt-bag-count {
+      font-size: 18px;
+      color: ${COLORS.terminalGreen}aa;
+    }
   `;
   
   container.appendChild(styleEl);
@@ -643,70 +851,113 @@ export function createCRTTerminalUI(container) {
   }
   
   function renderLevelActive(snapshot) {
-    const { game, level, actions, lastDrawnOrb, lastOutcome } = snapshot;
+    const { game, level, actions, lastDrawnOrb, lastOutcome, drawnOrbsHistory } = snapshot;
     
-    const progress = level ? Math.min(100, (level.points / level.milestone) * 100) : 0;
+    // Build recent orbs display (last 5)
+    const recentOrbs = (drawnOrbsHistory || []).slice(-5);
+    const recentOrbsHtml = recentOrbs.length > 0 
+      ? recentOrbs.map(orb => {
+          const color = ORB_COLORS[orb.type];
+          const ascii = ORB_ASCII[orb.type];
+          return `<span class="crt-recent-orb" style="color: ${color}; text-shadow: 0 0 8px ${color};">${ascii}</span>`;
+        }).join('')
+      : '<span style="color: ${COLORS.terminalGreen}44;">---</span>';
     
-    let orbDisplay = '';
+    // Build last drawn orb display
+    let lastOrbHtml = '';
     if (lastDrawnOrb) {
       const color = ORB_COLORS[lastDrawnOrb.type];
       const ascii = ORB_ASCII[lastDrawnOrb.type];
       const desc = getOrbDescription(lastDrawnOrb);
       const extraClass = lastDrawnOrb.type === OrbType.BOMB ? 'crt-warning' : '';
-      orbDisplay = `<span style="color: ${color}; text-shadow: 0 0 15px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
-    } else {
-      orbDisplay = `<span class="crt-prompt">TAP DRAW</span>`;
+      lastOrbHtml = `<span style="color: ${color}; text-shadow: 0 0 15px ${color};" class="${extraClass}">${ascii} ${desc}</span>`;
     }
     
+    // Build bag contents display
+    const bagContents = level?.bagContents || {};
+    const bagItemsHtml = Object.entries(bagContents)
+      .filter(([_, count]) => count > 0)
+      .map(([type, count]) => {
+        const color = ORB_COLORS[type];
+        const ascii = ORB_ASCII[type];
+        return `<span class="crt-bag-item"><span style="color: ${color}; text-shadow: 0 0 5px ${color};">${ascii}</span><span class="crt-bag-count">x${count}</span></span>`;
+      }).join('');
+    
     mainArea.innerHTML = `
-      <div class="crt-text" style="text-align: center; margin-bottom: 12px;">
-        <span class="crt-prompt">LEVEL ${game.level}</span> | TARGET: ${level?.milestone || 0}
-      </div>
-      
-      <div class="crt-stats">
-        <div class="crt-stat">
-          <div class="crt-stat-label">POINTS</div>
-          <div class="crt-stat-value">${level?.points || 0}</div>
-        </div>
-        <div class="crt-stat">
-          <div class="crt-stat-label">MULT</div>
-          <div class="crt-stat-value">${(level?.multiplier || 1).toFixed(1)}x</div>
-        </div>
-      </div>
-      
-      <div class="crt-progress">
-        <div class="crt-progress-bar" style="width: ${progress}%"></div>
-        <div class="crt-progress-text">${level?.points || 0}/${level?.milestone || 0}</div>
-      </div>
-      
-      <div class="crt-health">
-        ${renderHealth(level?.health || 0, MAX_HEALTH)}
-      </div>
-      
-      <div class="crt-orb-display">
-        ${orbDisplay}
-      </div>
-      
-      <div class="crt-text" style="text-align: center; font-size: 20px; margin-bottom: 12px;">
-        ORBS: ${level?.orbsRemaining || 0}/${level?.totalOrbs || 0}
-      </div>
-      
-      <div class="crt-actions">
-        <button class="crt-btn" id="btn-draw" ${!actions.drawOrb ? 'disabled' : ''}>
-          DRAW ORB
+      <!-- Top Row: Cash Out | Score/Goal | Multiplier -->
+      <div class="crt-level-top">
+        <button class="crt-top-btn" id="btn-cashout-early">
+          CASH<br>OUT
         </button>
+        
+        <div class="crt-score-panel">
+          <div class="crt-score-main">${level?.points || 0}</div>
+          <div class="crt-score-goal">GOAL: ${level?.milestone || 0}</div>
+        </div>
+        
+        <div class="crt-mult-box">
+          <div class="crt-mult-value">${(level?.multiplier || 1).toFixed(1)}x</div>
+          <div class="crt-mult-label">MULT</div>
+        </div>
+      </div>
+      
+      <!-- Recent Orbs Row -->
+      <div class="crt-recent-row">
+        <span class="crt-recent-label">RECENT:</span>
+        <div class="crt-recent-orbs">
+          ${recentOrbsHtml}
+        </div>
+      </div>
+      
+      <!-- Last Drawn Orb Display -->
+      <div class="crt-last-orb">
+        ${lastOrbHtml}
+      </div>
+      
+      <!-- Central Pull Button Area -->
+      <div class="crt-pull-area">
+        <button class="crt-pull-btn" id="btn-draw" ${!actions.drawOrb ? 'disabled' : ''}>
+          <span class="crt-pull-text">PULL<br>ORB</span>
+          <span class="crt-pull-stats">
+            <span class="crt-pull-orb-count">*${level?.orbsRemaining || 0}</span>
+            <span class="crt-pull-health">+${level?.health || 0}</span>
+          </span>
+        </button>
+      </div>
+      
+      <!-- Bag Contents -->
+      <div class="crt-bag-contents">
+        ${bagItemsHtml || '<span style="color: ' + COLORS.terminalGreen + '66;">BAG EMPTY</span>'}
       </div>
     `;
     
+    // Cash out early button handler - forfeit current level and return to round start
+    const cashoutBtn = mainArea.querySelector('#btn-cashout-early');
+    cashoutBtn?.addEventListener('click', () => {
+      // Flash warning effect then trigger forfeit
+      gsap.to(cashoutBtn, {
+        backgroundColor: COLORS.warning + '33',
+        duration: 0.1,
+        yoyo: true,
+        repeat: 1,
+        onComplete: () => {
+          // Forfeit: end round without gaining points
+          // This will trigger round loss handling
+          gameManager.doForfeitLevel();
+        }
+      });
+    });
+    
+    // Draw orb button handler
     const drawBtn = mainArea.querySelector('#btn-draw');
     drawBtn?.addEventListener('click', () => {
       if (actions.drawOrb) {
-        // Flash effect
         gsap.to(drawBtn, { 
-          scale: 0.95, 
-          duration: 0.05, 
+          scale: 0.92, 
+          duration: 0.08, 
           yoyo: true, 
-          repeat: 1 
+          repeat: 1,
+          ease: 'power2.out'
         });
         gameManager.doDrawOrb();
       }
@@ -715,13 +966,13 @@ export function createCRTTerminalUI(container) {
     headerRight.textContent = `L${game.level} R${game.round}`;
     footer.textContent = `ROCKS: ${game.moonRocks} | CHIPS: ${game.glitchChips || 0}`;
     
-    // Animate orb reveal
+    // Animate last orb reveal
     if (lastDrawnOrb) {
-      const orbEl = mainArea.querySelector('.crt-orb-display span');
+      const orbEl = mainArea.querySelector('.crt-last-orb span');
       if (orbEl) {
         gsap.fromTo(orbEl, 
-          { opacity: 0, scale: 1.5 },
-          { opacity: 1, scale: 1, duration: 0.3, ease: 'power2.out' }
+          { opacity: 0, scale: 1.5, y: -20 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'back.out(1.7)' }
         );
       }
     }

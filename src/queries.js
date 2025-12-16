@@ -56,6 +56,16 @@ export function getGameState(state) {
 export function getLevelState(state) {
   if (!state.levelState) return null;
 
+  // Count orbs remaining in bag by type
+  const bagContents = {};
+  for (const idx of state.levelState.bagIndex) {
+    const orb = state.levelState.bag[idx];
+    if (!bagContents[orb.type]) {
+      bagContents[orb.type] = 0;
+    }
+    bagContents[orb.type]++;
+  }
+
   return {
     points: state.levelState.points,
     health: state.levelState.health,
@@ -67,6 +77,7 @@ export function getLevelState(state) {
     progress: state.roundState
       ? state.levelState.points / MILESTONES[state.roundState.level - 1]
       : 0,
+    bagContents,
   };
 }
 
