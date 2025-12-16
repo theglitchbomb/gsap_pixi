@@ -1,7 +1,7 @@
 // Glitch Bomb - Main Entry Point
 // CRT Terminal Frontend
 
-import { createCRTTerminalUI } from './frontends/crtTerminal.js';
+import { createCRTTerminalUI } from './frontends/crtTerminal/index.js';
 
 // State
 let cleanup = null;
